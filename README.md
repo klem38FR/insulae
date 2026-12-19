@@ -22,11 +22,13 @@ La partie est enregistrée dans le `localStorage` du navigateur. Au retour, le j
 
 **Voisinage.** Deux villages (ou un village et un hameau allié) sur des cases voisines s'entraident : forêt +15 % de bois, collines +15 % de pierre, prairies +15 % de vivres, plaine +10 % de main-d'œuvre ; la main-d'œuvre libre est prêtée aux voisins qui en manquent.
 
-**Murs et porte.** Toute case du bord qui n'est pas une montagne est une brèche. Palissades, murailles et portes la ferment ; plus un village est ouvert, plus les brigands frappent fort et pillent. Une porte est nécessaire pour envoyer des troupes explorer l'île.
+**Murs et porte.** Toute case du bord qui n'est pas une montagne est une brèche. Palissades, murailles et portes la ferment ; plus un village est ouvert, plus les brigands frappent fort et pillent. Une porte est nécessaire pour envoyer des troupes explorer l'île. Un bord tourné vers un de vos villages ou un hameau allié est couvert : des villages collés se protègent mutuellement, un raid terrestre frappe d'abord le village le plus proche du repaire, et un raid maritime ne vise que les villages dont la côte est ouverte.
 
 **Armée.** La caserne recrute hommes d'armes, archers, lanciers, cavaliers, chevaliers et glaneurs. Archers ×1,5 contre l'infanterie, lanciers ×2,5 contre la cavalerie, cavalerie ×1,5 contre les archers. Le chantier naval, bâti au bord de l'eau, construit barques, nefs, galères, nefs de colons et caraques (les trois derniers exigent la côte). Traverser vers une autre île demande assez de places à bord. On recrute dans le bâtiment lui-même (caserne, chantier naval, abbaye, chaumières pour les serfs) : chacun a sa propre file, et les files avancent en parallèle ; l'onglet Ost résume l'armée et ouvre chaque bâtiment.
 
 **Explorations.** Depuis la porte, les troupes explorent les cases vides de l'île : plaines et prairies rapportent peu, forêts un peu plus, collines bien, montagnes beaucoup (grottes, nains forgerons, tribus de gobelins, sommets, caves oubliées, et parfois un dragon). Une case explorée récemment rapporte moins.
+
+**Garnison et combats.** Les troupes et les navires du village apparaissent sur la carte (place, port, chantier). Quand un raid frappe, le combat se rejoue sur la carte du village, manche par manche : débarquement ou entrée par une brèche, mêlée, flèches des archers et des tours, pertes.
 
 **Commerce et mer.** Le port ouvre le comptoir de l'île et les routes commerciales ; un port maritime lance les expéditions vers les contrées sauvages, qui peuvent révéler une île inconnue.
 
@@ -47,7 +49,7 @@ Les valeurs d'équilibrage sont des propositions de départ, testées en simulat
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le jeu complet (HTML, CSS, JavaScript), qui charge `sprites.webp` |
-| `sprites.webp` | Planche des 73 sprites |
+| `sprites.webp` | Planche des 74 sprites |
 | `Insulae-autonome.html` | Le même jeu en un seul fichier, sprites intégrés |
 | `blender/insulae_blender.py` | Génère et rend tous les modèles dans Blender (Cycles) |
 | `blender/renders/` | Rendus PNG d'origine (256 × 320 px) et `meta.json` |

@@ -942,3 +942,12 @@ for k in ['dragon', 'nain', 'gobelin', 'grotte']:
     SPRITES['e_' + k] = (globals()['m_' + k], 0.0)
 ROT.update({'u_archer': -0.5, 'u_lancier': -0.5, 'u_cavalier': -0.6, 'u_moine': -0.4, 'e_dragon': -0.5, 'e_nain': -0.4, 'e_gobelin': -0.4, 'e_grotte': 0.0})
 NEW_V3 = [n for n in SPRITES if n.startswith(('b_muraille', 'b_porte')) or n in ('b_caserne', 'b_abbaye', 'm_neutre', 'u_archer', 'u_lancier', 'u_cavalier', 'u_galere', 'u_moine', 'e_dragon', 'e_nain', 'e_gobelin', 'e_grotte')]
+
+# ================================================================ v3.1 : brigands à pied (combats animés)
+def m_bandits():
+    for (x, y, body, tool) in [(-0.3, 0.12, '#3a3a2e', 'axe'), (0.05, 0.28, '#5a2a22', 'spear'), (0.32, 0.02, '#4a3a2a', 'axe'), (-0.05, -0.22, '#2e3a3a', None)]:
+        person(x, y, body, 1.3, hat='hood', tool=tool, shield='#6b4426' if tool == 'axe' else None)
+    cyl(0.012, 0.32, -0.12, -0.3, 0.2, mat('#5a3a22'), 5)
+    ball(0.045, -0.12, -0.3, 0.54, mat('#ff8a2a', 0.5, 7.0), sz=1.5)
+SPRITES['u_bandits'] = (m_bandits, 0.0)
+ROT['u_bandits'] = -0.5
