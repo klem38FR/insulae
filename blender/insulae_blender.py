@@ -716,3 +716,229 @@ def render_all():
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump({"res": RES, "ppu": PPU, "anchor": ANCHOR, "names": list(SPRITES)}, f)
     return r
+
+# ================================================================ v3 : nouveaux modèles
+def wall_axes(k):
+    ox, oy = SQ3 * (DIRS[k][0] + DIRS[k][1] / 2), 1.5 * DIRS[k][1]
+    L = math.hypot(ox, oy)
+    ux, uy = ox / L, -oy / L
+    px, py = -uy, ux
+    if abs(ux) > 0.9:
+        px, py = 0.45 * ux, py
+        n = math.hypot(px, py); px, py = px / n, py / n
+    return ux, uy, px, py, ux * 0.42, uy * 0.42
+
+def muraille(k):
+    ux, uy, px, py, cx, cy = wall_axes(k)
+    a = math.atan2(py, px)
+    box(1.22, 0.2, 0.5, cx, cy, 0, mat('#b9b2a2'), rz=a)
+    box(1.26, 0.24, 0.06, cx, cy, 0.5, mat('#a8a191'), rz=a)
+    for i in range(-3, 4):
+        box(0.1, 0.22, 0.1, cx + px * i * 0.18, cy + py * i * 0.18, 0.56, mat('#c9c2b1'), rz=a)
+    for i in (-2, 0, 2):
+        box(0.16, 0.02, 0.08, cx + px * i * 0.25 - ux * 0.11, cy + py * i * 0.25 - uy * 0.11, 0.2, mat('#958e7e'), rz=a)
+
+def porte(k):
+    ux, uy, px, py, cx, cy = wall_axes(k)
+    a = math.atan2(py, px)
+    for s in (-1, 1):
+        box(0.34, 0.2, 0.5, cx + px * s * 0.44, cy + py * s * 0.44, 0, mat('#b9b2a2'), rz=a)
+        cyl(0.13, 0.75, cx + px * s * 0.24, cy + py * s * 0.24, 0, mat('#c9c2b1'), 10)
+        cone(0.15, 0.25, cx + px * s * 0.24, cy + py * s * 0.24, 0.75, mat('#a8432f'), 10)
+    box(0.36, 0.22, 0.14, cx, cy, 0.48, mat('#a8a191'), rz=a)
+    box(0.28, 0.06, 0.46, cx - ux * 0.06, cy - uy * 0.06, 0, mat('#6d4526'), rz=a)
+    for z in (0.12, 0.3):
+        box(0.3, 0.07, 0.03, cx - ux * 0.065, cy - uy * 0.065, z, mat('#3d3d40', 0.4, 0, 0.7), rz=a)
+    cyl(0.01, 0.35, cx, cy, 0.62, mat('#4a3020'), 5)
+    box(0.01, 0.16, 0.1, cx, cy + 0.08, 0.86, mat('#f0b429', 0.6))
+
+def m_caserne():
+    box(0.95, 0.42, 0.22, -0.05, 0.22, 0, mat('#a8a191'))
+    box(0.95, 0.42, 0.26, -0.05, 0.22, 0.22, mat('#9a6a3a'))
+    roof(0.95, 0.42, 0.3, -0.05, 0.22, 0.48, mat('#5b3a22'))
+    box(0.16, 0.02, 0.26, -0.05, -0.005, 0, mat('#4a2e1a'))
+    for x in (-0.4, 0.3):
+        box(0.1, 0.02, 0.08, x, -0.005, 0.32, mat('#f2c76b', 0.4, 0.6))
+    for i in range(7):
+        cyl(0.015, 0.14, -0.55 + i * 0.13, -0.55, 0, mat('#7a5534'), 5)
+    box(0.82, 0.015, 0.02, -0.16, -0.55, 0.1, mat('#7a5534'))
+    box(0.04, 0.3, 0.04, 0.45, -0.2, 0.38, mat('#7a5534'))
+    for i in range(4):
+        cyl(0.008, 0.45, 0.45, -0.33 + i * 0.08, 0.0, mat('#7a5534'), 5)
+        cone(0.018, 0.06, 0.45, -0.33 + i * 0.08, 0.45, mat('#c8ccd0', 0.3, 0, 0.9), 5)
+    cyl(0.13, 0.03, -0.45, -0.25, 0.2, mat('#f0e6cf'), 14, rx=math.pi / 2)
+    cyl(0.08, 0.035, -0.45, -0.255, 0.2, mat('#c8432b'), 14, rx=math.pi / 2)
+    cyl(0.03, 0.04, -0.45, -0.26, 0.2, mat('#f0e6cf'), 10, rx=math.pi / 2)
+    box(0.03, 0.03, 0.2, -0.45, -0.22, 0, mat('#7a5534'))
+    cyl(0.012, 0.6, 0.4, 0.4, 0.5, mat('#4a3020'), 5)
+    box(0.01, 0.22, 0.14, 0.4, 0.51, 0.95, mat('#c8432b', 0.6))
+
+def m_abbaye():
+    box(0.8, 0.45, 0.5, -0.1, 0.15, 0, mat('#ddd6c6'))
+    roof(0.8, 0.45, 0.32, -0.1, 0.15, 0.5, mat('#4d5f7a'))
+    box(0.3, 0.3, 1.3, 0.45, 0.05, 0, mat('#d4cdbd'))
+    pyramid(0.36, 0.36, 0.6, 0.45, 0.05, 1.3, mat('#36445a'))
+    box(0.03, 0.03, 0.25, 0.45, 0.05, 1.88, mat('#f0b429', 0.3, 0, 0.8))
+    box(0.14, 0.03, 0.03, 0.45, 0.05, 2.03, mat('#f0b429', 0.3, 0, 0.8))
+    for z in (0.75, 1.05):
+        box(0.08, 0.02, 0.14, 0.45, -0.105, z, mat('#2a1a10'))
+    cyl(0.11, 0.02, -0.1, -0.08, 0.32, mat('#c94a8a', 0.2, 0.9), 14, rx=math.pi / 2)
+    box(0.16, 0.02, 0.28, -0.1, -0.08, 0, mat('#4a2e1a'))
+    for (x, y, L, rz) in [(-0.2, -0.45, 0.8, 0), (-0.6, -0.2, 0.5, math.pi / 2)]:
+        box(L, 0.08, 0.2, x, y, 0, mat('#c9c2b1'), rz)
+    for i in range(4):
+        cyl(0.025, 0.18, -0.5 + i * 0.18, -0.38, 0, mat('#f2eee4'), 8)
+    ball(0.1, -0.3, -0.22, 0.0, mat('#4a8c3f'), sz=0.6, jitter=0.2, seed=4)
+
+def m_neutre():
+    house(-0.32, 0.18, 0.4, 0.3, 0.26, '#e6dcc8', '#8a7a5a', rh=0.26)
+    house(0.28, 0.25, 0.38, 0.3, 0.25, '#ddd2bc', '#9a8a66', rh=0.25, rz=0.4)
+    house(0.2, -0.28, 0.36, 0.28, 0.24, '#e9e0cc', '#7a6a4a', rh=0.24, rz=-0.3)
+    cyl(0.1, 0.12, -0.2, -0.2, 0, mat('#a8a191'), 10)
+    box(0.02, 0.2, 0.02, -0.2, -0.2, 0.26, mat('#5a3a22'))
+    cyl(0.012, 0.65, 0.0, 0.0, 0, mat('#4a3020'), 5)
+    box(0.01, 0.22, 0.14, 0.0, 0.11, 0.5, mat('#e8eef2', 0.6))
+    box(0.012, 0.08, 0.14, 0.0, 0.11, 0.5, mat('#2f5f9a', 0.6))
+
+def bow(x, y, z, s):
+    for i in range(5):
+        a = -0.9 + i * 0.45
+        cyl(0.008 * s, 0.09 * s, x + math.sin(a) * 0.02 * s, y, z + math.cos(a) * 0.12 * s - 0.05 * s, mat('#7a5534'), 4, rx=0, ry=a)
+    cyl(0.003 * s, 0.24 * s, x - 0.02 * s, y, z - 0.12 * s, mat('#e8e0c8'), 3)
+
+def m_archer():
+    for (x, y) in [(-0.3, 0.12), (0.05, 0.26), (0.35, 0.06), (-0.05, -0.2)]:
+        person(x, y, '#4f7a3a', 1.25, hat='hood')
+        bow(x + 0.12, y - 0.02, 0.42, 1.25)
+        cyl(0.04, 0.2, x - 0.07, y + 0.05, 0.3, mat('#8a5a32'), 6, rx=0.3)
+
+def m_lancier():
+    for (x, y) in [(-0.35, 0.1), (-0.05, 0.25), (0.25, 0.1), (-0.2, -0.18), (0.1, -0.25)]:
+        person(x, y, '#2f5f9a', 1.25, hat='helm')
+        cyl(0.012, 1.3, x + 0.1, y, 0.05, mat('#7a5534'), 6, ry=0.55)
+        box(0.03, 0.14, 0.26, x - 0.05, y - 0.08, 0.2, mat('#e8eef2'))
+
+def horse(x, y, s, coat, cloth=None):
+    ball(0.26 * s, x, y, 0.55 * s, mat(coat), sx=1.7, sy=0.8, sz=0.85)
+    if cloth:
+        ball(0.25 * s, x, y, 0.5 * s, mat(cloth), sx=1.75, sy=0.9, sz=0.7)
+    for dx in (-0.25, 0.25):
+        for dy in (-0.1, 0.1):
+            cyl(0.04 * s, 0.45 * s, x + dx * s, y + dy * s, 0, mat('#4a3a2a'), 6)
+    box(0.12 * s, 0.12 * s, 0.35 * s, x + 0.4 * s, y, 0.62 * s, mat(coat), ry=-0.5)
+    box(0.24 * s, 0.11 * s, 0.11 * s, x + 0.55 * s, y, 0.88 * s, mat(coat), ry=0.3)
+    box(0.05 * s, 0.06 * s, 0.3 * s, x - 0.45 * s, y, 0.35 * s, mat('#3a2a1a'), ry=0.4)
+
+def m_cavalier():
+    for (x, y, c) in [(-0.28, 0.12, '#8a5a32'), (0.3, -0.12, '#5a3a22')]:
+        horse(x, y, 0.95, c)
+        cyl(0.09, 0.26, x - 0.02, y, 0.66, mat('#7a5534'), 8, 0.07)
+        ball(0.065, x - 0.02, y, 0.98, mat('#e0b48c'))
+        cone(0.075, 0.12, x - 0.02, y, 0.98, mat('#4f7a3a'))
+        cyl(0.012, 0.6, x + 0.05, y - 0.1, 0.75, mat('#7a5534'), 5, ry=math.radians(70))
+
+def m_galere():
+    hull(1.6, 0.36, 0.16, '#6b4426', 0, 0, 0, 0.9)
+    for i in range(7):
+        t = -0.6 + i * 0.2
+        for sgn in (-1, 1):
+            ox, oy = rot2(t * 0.8, sgn * 0.3, 0.9)
+            cyl(0.008, 0.5, ox, oy, 0.12, mat('#7a5534'), 4, rx=sgn * 1.1, rz=0.9)
+    mx, my = rot2(0.05, 0, 0.9)
+    cyl(0.025, 1.0, mx, my, 0.16, mat('#5a3a22'), 6)
+    sail(mx + 0.02, my + 0.02, 0.45, 0.7, 0.6, '#c8432b', 0.9, '#f0e6cf')
+    rx, ry = rot2(0.85, 0, 0.9)
+    cone(0.05, 0.2, rx, ry, 0.1, mat('#b08a3a', 0.3, 0, 0.8), 6, rz=0.9).rotation_euler = (0, math.pi / 2, 0.9)
+
+def m_moine():
+    for (x, y, tool) in [(-0.18, 0.05, 'staff'), (0.2, -0.05, 'book')]:
+        cone(0.14, 0.5, x, y, 0, mat('#7a5534'), 10)
+        ball(0.07, x, y, 0.5, mat('#e0b48c'))
+        cone(0.09, 0.14, x, y, 0.47, mat('#6a4a2a'))
+        box(0.12, 0.02, 0.02, x, y - 0.1, 0.3, mat('#e8e0c8'))
+        if tool == 'staff':
+            cyl(0.012, 0.75, x + 0.14, y, 0, mat('#7a5534'), 5)
+            box(0.012, 0.012, 0.14, x + 0.14, y, 0.72, mat('#f0b429', 0.3, 0, 0.8))
+            box(0.09, 0.012, 0.012, x + 0.14, y, 0.82, mat('#f0b429', 0.3, 0, 0.8))
+        else:
+            box(0.12, 0.08, 0.03, x + 0.03, y - 0.12, 0.32, mat('#8f3b26'), rx=0.4)
+
+def m_dragon():
+    ball(0.5, 0.0, 0.1, 0.0, mat('#8a8177'), sz=0.6, jitter=0.2, seed=11)
+    s = 1.0
+    ball(0.32, 0.0, 0.1, 0.55, mat('#a8322a'), sx=1.5, sy=0.85, sz=0.8)
+    ball(0.25, 0.05, 0.05, 0.45, mat('#e0a040'), sx=1.3, sy=0.7, sz=0.6)
+    for i in range(4):
+        ball(0.11 - i * 0.008, 0.38 + i * 0.1, 0.1, 0.7 + i * 0.14, mat('#a8322a'))
+    ball(0.13, 0.78, 0.1, 1.28, mat('#a8322a'), sx=1.5, sy=0.9, sz=0.8)
+    for sgn in (-1, 1):
+        cone(0.03, 0.18, 0.72, 0.1 + sgn * 0.06, 1.36, mat('#f0e6cf'))
+        poly([(0, 0, 0), (-0.5, sgn * 0.75, 0.55), (0.25, sgn * 0.9, 0.35), (0.45, sgn * 0.3, 0.1)], [(0, 1, 2, 3)], mat('#7a1f1a', 0.7), (-0.05, 0.1, 0.8))
+    for i in range(5):
+        ball(0.12 - i * 0.02, -0.4 - i * 0.14, 0.1 - i * 0.05, 0.45 - i * 0.07, mat('#a8322a'))
+    for dx in (-0.2, 0.2):
+        for dy in (-0.15, 0.25):
+            cyl(0.06, 0.4, dx, 0.1 + dy, 0.1, mat('#8a2620'), 6)
+    ball(0.05, 0.92, 0.1, 1.25, mat('#ff9a2a', 0.5, 6.0), sx=1.8, sz=0.8)
+    for i in range(6):
+        ball(0.07, -0.25 + i * 0.1, -0.35 + (i % 2) * 0.05, 0.02, mat('#f0b429', 0.25, 0.2, 0.9))
+
+def m_nain():
+    s = 1.5
+    cyl(0.11 * s, 0.18 * s, 0, 0, 0, mat('#4a3a2a'), 8, 0.1 * s)
+    cyl(0.14 * s, 0.2 * s, 0, 0, 0.18 * s, mat('#6a4a7a'), 8, 0.11 * s)
+    ball(0.085 * s, 0, 0, 0.45 * s, mat('#e0b48c'))
+    cone(0.11 * s, 0.25 * s, 0, -0.03 * s, 0.17 * s, mat('#c8742a'), 8).rotation_euler = (math.pi, 0, 0)
+    cyl(0.09 * s, 0.06 * s, 0, 0, 0.48 * s, mat('#9aa0a6', 0.35, 0, 0.8), 8, 0.05 * s)
+    for sgn in (-1, 1):
+        cone(0.02 * s, 0.1 * s, sgn * 0.08 * s, 0, 0.52 * s, mat('#f0e6cf'), 5)
+    cyl(0.015 * s, 0.4 * s, 0.17 * s, 0, 0.1 * s, mat('#7a5534'), 6)
+    box(0.04 * s, 0.14 * s, 0.1 * s, 0.17 * s, 0, 0.46 * s, mat('#8a8f94', 0.3, 0, 0.9))
+    box(0.3, 0.18, 0.12, -0.45, -0.2, 0, mat('#3d3d40', 0.4, 0, 0.6))
+    box(0.14, 0.1, 0.1, -0.45, -0.2, 0.12, mat('#3d3d40', 0.4, 0, 0.6))
+    for i in range(4):
+        ball(0.06, 0.4 + (i % 2) * 0.08, -0.25 + i * 0.05, 0.03 + (i // 2) * 0.06, mat('#5ab0d8', 0.2, 1.0))
+
+def m_gobelin():
+    cone(0.3, 0.45, -0.35, 0.3, 0, mat('#6b5a3a'), 6)
+    for (x, y) in [(-0.1, -0.05), (0.25, 0.12), (0.35, -0.25)]:
+        s = 1.0
+        cyl(0.06, 0.14, x, y, 0, mat('#4a3a2a'), 6, 0.05)
+        cyl(0.075, 0.16, x, y, 0.14, mat('#7a5a3a'), 6, 0.06)
+        ball(0.08, x, y, 0.37, mat('#6a9a3a'))
+        for sgn in (-1, 1):
+            cone(0.025, 0.14, x, y + sgn * 0.1, 0.37, mat('#6a9a3a'), 5).rotation_euler = (sgn * 1.4, 0, 0)
+        for sgn in (-1, 1):
+            ball(0.015, x + 0.06, y + sgn * 0.03, 0.39, mat('#ffd02a', 0.3, 3.0))
+        cyl(0.01, 0.45, x + 0.09, y, 0.05, mat('#7a5534'), 4)
+        cone(0.02, 0.06, x + 0.09, y, 0.5, mat('#8a8f94', 0.4, 0, 0.7), 4)
+    ball(0.06, 0.0, 0.35, 0.03, mat('#ff7a1a', 0.5, 5.0), sz=1.4)
+
+def m_grotte():
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=9, radius1=0.85, radius2=0.15, depth=1.0)
+    rr = random.Random(5)
+    for v in bm.verts:
+        v.co.z += 0.5
+        v.co.x *= 1 + rr.uniform(-0.12, 0.12); v.co.y *= 1 + rr.uniform(-0.12, 0.12)
+    link(bm, mat('#7b7067'), (0, 0.15, -0.02))
+    ball(0.3, 0.0, -0.32, 0.0, mat('#120c0a', 0.9), sx=1.0, sy=0.5, sz=1.1)
+    cyl(0.015, 0.3, -0.38, -0.5, 0, mat('#5a3a22'), 5)
+    ball(0.05, -0.38, -0.5, 0.32, mat('#ff9a2a', 0.5, 8.0), sz=1.5)
+    for i in range(7):
+        ball(0.05, -0.05 + (i % 3) * 0.06, -0.55 + (i // 3) * 0.04, 0.02 + (i // 3) * 0.04, mat('#f0b429', 0.25, 0.3, 0.9))
+
+for k in range(6):
+    SPRITES['b_muraille%d' % k] = (lambda k=k: muraille(k), 0.0)
+    SPRITES['b_porte%d' % k] = (lambda k=k: porte(k), 0.0)
+    ROT['b_muraille%d' % k] = 0.0
+    ROT['b_porte%d' % k] = 0.0
+SPRITES['b_caserne'] = (m_caserne, 0.0)
+SPRITES['b_abbaye'] = (m_abbaye, 0.0)
+SPRITES['m_neutre'] = (m_neutre, 0.0)
+for k in ['archer', 'lancier', 'cavalier', 'galere', 'moine']:
+    SPRITES['u_' + k] = (globals()['m_' + k], 0.0)
+for k in ['dragon', 'nain', 'gobelin', 'grotte']:
+    SPRITES['e_' + k] = (globals()['m_' + k], 0.0)
+ROT.update({'u_archer': -0.5, 'u_lancier': -0.5, 'u_cavalier': -0.6, 'u_moine': -0.4, 'e_dragon': -0.5, 'e_nain': -0.4, 'e_gobelin': -0.4, 'e_grotte': 0.0})
+NEW_V3 = [n for n in SPRITES if n.startswith(('b_muraille', 'b_porte')) or n in ('b_caserne', 'b_abbaye', 'm_neutre', 'u_archer', 'u_lancier', 'u_cavalier', 'u_galere', 'u_moine', 'e_dragon', 'e_nain', 'e_gobelin', 'e_grotte')]
