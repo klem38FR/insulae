@@ -28,7 +28,7 @@ La partie est enregistrée dans le `localStorage` du navigateur. Au retour, le j
 
 **Explorations.** Depuis la porte, les troupes explorent les cases vides de l'île : plaines et prairies rapportent peu, forêts un peu plus, collines bien, montagnes beaucoup (grottes, nains forgerons, tribus de gobelins, sommets, caves oubliées, et parfois un dragon). Une case explorée récemment rapporte moins.
 
-**Garnison et combats.** Les troupes et les navires du village apparaissent sur la carte (place, port, chantier). Quand un raid frappe, le combat se rejoue sur la carte du village, manche par manche : débarquement ou entrée par une brèche, mêlée, flèches des archers et des tours, pertes.
+**Garnison et combats.** Les troupes et les navires du village apparaissent sur la carte (place, port, chantier). Quand un raid frappe, la caméra se rapproche et le combat se rejoue sur la carte du village, manche par manche : débarquement ou entrée par une brèche, marche, mêlée, flèches des archers et des tours, pertes. Brigands, hommes d'armes, lanciers, archers, cavaliers et chevaliers ont chacun cinq poses rendues dans Blender (deux de marche, armer, frapper, à terre), tirées de personnages et de chevaux articulés.
 
 **Commerce et mer.** Le port ouvre le comptoir de l'île et les routes commerciales ; un port maritime lance les expéditions vers les contrées sauvages, qui peuvent révéler une île inconnue.
 
@@ -49,7 +49,7 @@ Les valeurs d'équilibrage sont des propositions de départ, testées en simulat
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le jeu complet (HTML, CSS, JavaScript), qui charge `sprites.webp` |
-| `sprites.webp` | Planche des 74 sprites |
+| `sprites.webp` | Planche des 104 sprites |
 | `Insulae-autonome.html` | Le même jeu en un seul fichier, sprites intégrés |
 | `blender/insulae_blender.py` | Génère et rend tous les modèles dans Blender (Cycles) |
 | `blender/renders/` | Rendus PNG d'origine (256 × 320 px) et `meta.json` |

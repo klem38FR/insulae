@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Insulae - royaume des îles</title>
-<meta name="claude:search" content="Jeu de stratégie médiévale dans le navigateur, à deux cartes : une île en hexagones où l’on choisit l’emplacement de ses villages selon les terrains, la rivière et la côte, puis le village lui-même, une grille isométrique qui hérite de ces terrains. On gère bois, pierre, vivres et main-d’œuvre, on ferme les brèches avec des palissades, on ouvre des routes commerciales par les ports et on affronte des repaires de brigands. Graphismes en 3D low-poly rendus dans Blender. Caserne, navires, explorations de montagnes peuplées de nains, gobelins et dragons, religion et conversion des hameaux. Inspiré des jeux 4X et des jeux de construction de base.">
+<meta name="claude:search" content="Jeu de stratégie médiévale dans le navigateur, à deux cartes : une île en hexagones où l’on choisit l’emplacement de ses villages selon les terrains, la rivière et la côte, puis le village lui-même, une grille isométrique qui hérite de ces terrains. On gère bois, pierre, vivres et main-d’œuvre, on ferme les brèches avec des palissades, on ouvre des routes commerciales par les ports et on affronte des repaires de brigands. Graphismes en 3D low-poly rendus dans Blender, avec des combats animés pose par pose. Caserne, navires, explorations de montagnes peuplées de nains, gobelins et dragons, religion et conversion des hameaux. Inspiré des jeux 4X et des jeux de construction de base.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -195,7 +195,7 @@ const TER={plaine:{n:'Plaine',c:'#86b25c',d:'#5d7f3e'},foret:{n:'Forêt',c:'#4f8
 const VNAMES=['Aubeport','Valcourt','Roncelieu','Hautbois','Grisemer','Brisefer','Montjoie','Clairfont','Pierrelaye','Ormesson','Vieilleville','Corbéric','Mareuil','Loupvent','Sainte-Brume','Rochefaye'];
 const INAMES=['Corne-de-Brume','Île aux Corbeaux','Ysmer','Haute-Lande','Port-Sauvage','Marche-Noire','Île des Saules','Kervadec'];
 /* Sprites rendus dans Blender (insulae_blender.py) */
-const SPR={"ppu":60.0,"w":1024,"h":1060,"f":{"d_rochers":[0,0,192,240,96.0,163.2],"d_ble":[194,0,192,240,96.0,163.2],"d_collines":[388,0,192,240,96.0,163.2],"d_herbe":[582,0,192,240,96.0,163.2],"u_moine":[776,0,129,183,96.0,163.2],"u_caraque":[0,242,182,178,85.5,101.7],"e_dragon":[184,242,176,160,80.2,101.7],"u_colons":[362,242,136,135,55.5,93.5],"b_tour":[500,242,109,134,21.8,116.0],"u_nef":[611,242,134,134,58.5,91.2],"b_grenier":[747,242,137,122,64.5,74.7],"d_montagne":[886,242,136,119,62.2,75.5],"b_abbaye":[0,422,143,117,47.2,98.0],"u_chevalier":[145,422,144,112,48.0,79.2],"u_cavalier":[291,422,137,112,58.5,62.7],"b_carriere":[430,422,110,106,44.2,84.5],"b_caserne":[542,422,134,99,56.2,66.5],"d_arbres":[678,422,124,98,60.8,59.0],"b_scierie":[804,422,125,98,65.2,52.2],"b_scriptorium":[0,541,121,98,34.5,78.5],"u_milice":[123,541,108,97,42.0,59.0],"u_galere":[233,541,107,97,48.8,60.5],"b_echafaudage":[342,541,109,96,43.5,62.0],"b_rempart":[453,541,122,95,51.8,63.5],"b_moulin":[577,541,88,95,33.0,56.7],"b_chantier":[667,541,125,94,56.2,56.7],"b_bibliotheque":[794,541,128,94,51.8,70.2],"u_bandits":[0,641,103,93,43.5,61.2],"b_taverne":[105,641,122,92,51.0,65.7],"t_riviere":[229,641,104,91,51.8,32.7],"b_palissade3":[335,641,95,91,71.2,53.0],"b_palissade0":[432,641,94,90,21.0,53.0],"e_grotte":[528,641,117,89,54.8,59.0],"t_plaine":[647,641,104,88,51.8,35.7],"t_foret":[753,641,104,88,51.8,35.7],"t_gisement":[859,641,104,88,51.8,35.7],"t_fertile":[0,736,104,88,51.8,35.7],"t_mont":[106,736,104,88,51.8,35.7],"t_collines":[212,736,104,88,51.8,35.7],"m_village":[318,736,104,88,48.0,58.2],"u_lancier":[424,736,135,87,39.0,52.2],"t_eau":[561,736,104,86,51.8,29.7],"b_porte3":[667,736,75,86,54.8,56.0],"m_comptoir":[744,736,109,85,50.2,51.5],"b_porte0":[855,736,80,85,9.0,56.0],"b_atelier":[0,826,106,84,52.5,53.0],"b_muraille0":[108,826,76,83,6.0,53.0],"b_muraille3":[186,826,74,83,54.0,53.0],"b_trebuchet":[262,826,122,82,46.5,50.0],"u_serf":[386,826,76,82,33.0,55.2],"b_porte2":[464,826,95,82,54.8,65.7],"b_porte5":[561,826,97,80,31.5,39.5],"b_ferme":[660,826,130,77,57.0,46.2],"b_palissade1":[792,826,105,77,36.8,58.2],"b_palissade2":[899,826,102,77,63.0,58.2],"b_muraille2":[0,912,103,76,57.0,59.0],"b_muraille5":[105,912,103,76,32.2,33.5],"u_archer":[210,912,94,76,42.8,46.2],"b_chaumiere":[306,912,94,75,37.5,48.5],"b_port":[402,912,106,74,54.8,28.2],"b_palissade4":[510,912,100,74,60.0,28.2],"b_palissade5":[612,912,105,74,37.5,28.2],"u_glaneur":[719,912,99,72,55.5,42.5],"e_nain":[820,912,96,71,47.2,46.2],"m_repaire":[0,990,117,70,61.5,38.7],"b_porte1":[119,990,90,70,24.8,65.7],"b_porte4":[211,990,91,70,50.2,39.5],"m_neutre":[304,990,94,68,38.2,38.7],"b_muraille1":[400,990,95,67,24.8,59.7],"u_eclaireur":[497,990,78,66,38.2,38.0],"u_brigands":[577,990,84,65,40.5,35.7],"b_muraille4":[663,990,96,65,50.2,33.5],"e_gobelin":[761,990,78,64,36.0,37.2],"d_arbre":[841,990,52,54,25.5,34.2]}};
+const SPR={"ppu":60.0,"w":1024,"h":1511,"f":{"d_rochers":[0,0,192,240,96.0,163.2],"d_ble":[194,0,192,240,96.0,163.2],"d_collines":[388,0,192,240,96.0,163.2],"d_herbe":[582,0,192,240,96.0,163.2],"p_archer_walk1":[776,0,147,193,96.0,163.2],"p_milice_dead":[0,242,125,188,96.0,163.2],"u_moine":[127,242,129,183,96.0,163.2],"p_bandits_dead":[258,242,122,181,96.0,163.2],"p_archer_dead":[382,242,125,179,96.0,163.2],"u_caraque":[509,242,182,178,85.5,101.7],"e_dragon":[693,242,176,160,80.2,101.7],"p_lancier_atk0":[871,242,128,142,81.8,109.2],"u_colons":[0,432,136,135,55.5,93.5],"b_tour":[138,432,109,134,21.8,116.0],"u_nef":[249,432,134,134,58.5,91.2],"p_cavalier_atk0":[385,432,151,128,70.5,79.2],"p_chevalier_atk0":[538,432,146,127,51.8,104.7],"p_cavalier_walk0":[686,432,151,123,65.2,69.5],"b_grenier":[839,432,137,122,64.5,74.7],"u_cavalier":[0,569,152,122,66.0,69.5],"p_cavalier_walk1":[154,569,152,122,66.0,69.5],"p_cavalier_atk1":[308,569,152,122,66.8,67.2],"d_montagne":[462,569,136,119,62.2,75.5],"p_lancier_walk0":[600,569,148,118,51.8,81.5],"p_lancier_walk1":[750,569,136,118,51.8,82.2],"b_abbaye":[0,693,143,117,47.2,98.0],"p_chevalier_walk1":[145,693,150,117,54.0,94.2],"p_milice_atk0":[297,693,108,116,58.5,78.5],"u_chevalier":[407,693,142,113,46.5,94.2],"p_bandits_atk0":[551,693,104,110,54.8,77.7],"p_chevalier_walk0":[657,693,150,110,54.0,94.2],"b_carriere":[809,693,110,106,44.2,84.5],"p_chevalier_atk1":[0,812,150,101,54.0,81.5],"b_caserne":[152,812,134,99,56.2,66.5],"d_arbres":[288,812,124,98,60.8,59.0],"b_scierie":[414,812,125,98,65.2,52.2],"b_scriptorium":[541,812,121,98,34.5,78.5],"u_milice":[664,812,108,97,42.0,59.0],"u_galere":[774,812,107,97,48.8,60.5],"b_echafaudage":[883,812,109,96,43.5,62.0],"b_rempart":[0,915,122,95,51.8,63.5],"b_moulin":[124,915,88,95,33.0,56.7],"p_chevalier_dead":[214,915,90,95,66.8,18.5],"b_chantier":[306,915,125,94,56.2,56.7],"b_bibliotheque":[433,915,128,94,51.8,70.2],"p_milice_walk0":[563,915,118,94,47.2,53.0],"p_milice_walk1":[683,915,108,94,48.0,54.5],"u_bandits":[793,915,103,93,43.5,61.2],"b_taverne":[898,915,122,92,51.0,65.7],"t_riviere":[0,1012,104,91,51.8,32.7],"b_palissade3":[106,1012,95,91,71.2,53.0],"p_bandits_walk0":[203,1012,105,91,48.8,54.5],"b_palissade0":[310,1012,94,90,21.0,53.0],"e_grotte":[406,1012,117,89,54.8,59.0],"p_cavalier_dead":[525,1012,110,89,73.5,23.7],"t_plaine":[637,1012,104,88,51.8,35.7],"t_foret":[743,1012,104,88,51.8,35.7],"t_gisement":[849,1012,104,88,51.8,35.7],"t_fertile":[0,1105,104,88,51.8,35.7],"t_mont":[106,1105,104,88,51.8,35.7],"t_collines":[212,1105,104,88,51.8,35.7],"m_village":[318,1105,104,88,48.0,58.2],"u_lancier":[424,1105,135,87,39.0,52.2],"t_eau":[561,1105,104,86,51.8,29.7],"b_porte3":[667,1105,75,86,54.8,56.0],"p_bandits_walk1":[744,1105,107,86,46.5,50.7],"m_comptoir":[853,1105,109,85,50.2,51.5],"b_porte0":[0,1195,80,85,9.0,56.0],"p_lancier_atk1":[82,1195,143,85,47.2,42.5],"b_atelier":[227,1195,106,84,52.5,53.0],"p_milice_atk1":[335,1195,129,84,43.5,41.0],"b_muraille0":[466,1195,76,83,6.0,53.0],"b_muraille3":[544,1195,74,83,54.0,53.0],"b_trebuchet":[620,1195,122,82,46.5,50.0],"u_serf":[744,1195,76,82,33.0,55.2],"b_porte2":[822,1195,95,82,54.8,65.7],"b_porte5":[919,1195,97,80,31.5,39.5],"p_bandits_atk1":[0,1282,122,79,44.2,42.5],"p_archer_atk0":[124,1282,121,79,47.2,47.7],"b_ferme":[247,1282,130,77,57.0,46.2],"b_palissade1":[379,1282,105,77,36.8,58.2],"b_palissade2":[486,1282,102,77,63.0,58.2],"p_lancier_dead":[590,1282,121,77,96.0,57.5],"b_muraille2":[713,1282,103,76,57.0,59.0],"b_muraille5":[818,1282,103,76,32.2,33.5],"u_archer":[923,1282,94,76,42.8,46.2],"p_archer_walk0":[0,1363,97,76,45.0,46.2],"p_archer_atk1":[99,1363,137,76,41.2,42.5],"b_chaumiere":[238,1363,94,75,37.5,48.5],"b_port":[334,1363,106,74,54.8,28.2],"b_palissade4":[442,1363,100,74,60.0,28.2],"b_palissade5":[544,1363,105,74,37.5,28.2],"u_glaneur":[651,1363,99,72,55.5,42.5],"e_nain":[752,1363,96,71,47.2,46.2],"m_repaire":[850,1363,117,70,61.5,38.7],"b_porte1":[0,1441,90,70,24.8,65.7],"b_porte4":[92,1441,91,70,50.2,39.5],"m_neutre":[185,1441,94,68,38.2,38.7],"b_muraille1":[281,1441,95,67,24.8,59.7],"u_eclaireur":[378,1441,78,66,38.2,38.0],"u_brigands":[458,1441,84,65,40.5,35.7],"b_muraille4":[544,1441,96,65,50.2,33.5],"e_gobelin":[642,1441,78,64,36.0,37.2],"d_arbre":[722,1441,52,54,25.5,34.2]}};
 const ATLAS_SRC='sprites.webp';
 const ATL=new Image();let SPROK=false;ATL.onload=()=>{SPROK=true;};ATL.src=ATLAS_SRC;
 {const st=document.createElement('style');st.textContent=`.spr{background-image:url(${ATLAS_SRC})}`;document.head.appendChild(st);}
@@ -961,7 +961,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.ev.length&&UI.me
 
 /* ---------- Canvas ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let CW=0,CH=0,geo=null,hover=-1;
-function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);CW=r.width;CH=r.height;cv.width=CW*dpr;cv.height=CH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+let DPR=1;function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);DPR=dpr;CW=r.width;CH=r.height;cv.width=CW*dpr;cv.height=CH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
 const stageRO=new ResizeObserver(resize);stageRO.observe($('stage'));
 const SQ=0.6;
 function fit(cells){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of cells){const[x,y]=PX(c.q,c.r);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
@@ -1078,7 +1078,8 @@ const VDEC={foret:'d_arbres',gisement:'d_rochers',fertile:'d_ble',mont:'d_montag
 const IDEC={foret:'d_arbres',collines:'d_collines',fertile:'d_ble',mont:'d_montagne',plaine:'d_herbe'};
 function badge(x,y,s,l){ctx.fillStyle='#072a33';ctx.beginPath();ctx.arc(x,y,Math.max(8,s*.2),0,7);ctx.fill();ctx.fillStyle='#f0b429';ctx.font=`700 ${Math.max(10,s*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l,x,y);}
 function drawVillageS(now){
-  const v=cur(),g=fit(v.tiles);geo=g;const s=g.s,R2=vR(v),battleOn=UI.anim&&UI.anim.vid===v.id,gar=new Map([...garrison(v)].filter(([,x])=>!battleOn||U[x[0]].t==='nav'));
+  const v=cur(),g=fit(v.tiles);geo=g;const s=g.s,R2=vR(v),battleOn=UI.anim&&UI.anim.vid===v.id,zm=battleOn?battleZoom(v,g,now):null,gar=new Map([...garrison(v)].filter(([,x])=>!battleOn||U[x[0]].t==='nav'));
+  if(zm){ctx.save();ctx.translate(CW/2,CH/2);ctx.scale(zm.z,zm.z);ctx.translate(-zm.fx,-zm.fy);}
   for(const t of v.tiles){const[x,y]=P2(g,t);hexPath(x,y+s*.48,s*1.32);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();}
   for(const t of v.tiles){if(t.k==='eau')continue;const[x,y]=P2(g,t);hexPath(x,y+s*.42,s*1.22);ctx.fillStyle='#d8c58e';ctx.fill();}
   v.tiles.forEach((t,i)=>{const[x,y]=P2(g,t),yt=y+(t.k==='eau'?.096*s:t.k==='riviere'?.048*s:0);
@@ -1093,7 +1094,7 @@ function drawVillageS(now){
       if(t.l)badge(x+s*.62,y-s*.05,s,t.l);}
     else if(gar.has(i)){const[k,n]=gar.get(i),nav=U[k].t==='nav';if(!nav&&t.k!=='gisement')spr('d_herbe',x,y,s);spr('u_'+k,x,yt+(nav?Math.sin(now/600+i)*s*.03:0),s*(nav?.6:.7));countTag(x,yt+s*.28,n);}
     else if(VDEC[t.k])spr(VDEC[t.k],x,y,s);});
-  if(battleOn)drawBattle(now,v,g,s);
+  if(battleOn){drawBattle(now,v,g,s);ctx.setTransform(DPR,0,0,DPR,0,0);if(UI.anim)battleBanner(now);return;}
   const sel=v.tiles[UI.sel]||v.tiles[hover];
   if(sel){const[x,y]=P2(g,sel);label(sel.b?B[sel.b].n:TER[sel.k].n,x,y+s*.45);}
 }
@@ -1112,7 +1113,8 @@ function garrison(v){
   sea.filter(k=>!U[k].sea||water.some(([t])=>t.k==='eau')).slice(0,3).forEach((k,j)=>{if(water[j])out.set(water[j][1],[k,v.units[k]]);});
   return out;}
 function countTag(x,y,n){const t='×'+n;ctx.font='700 12px "Alegreya Sans",sans-serif';const w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(7,42,51,.85)';ctx.fillRect(x-w/2,y-9,w,18);ctx.fillStyle='#f3ecdc';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);}
-const ANIM_INTRO=1.4,ANIM_ROUND=1.1,ANIM_END=1.8;
+const ANIM_INTRO=1.6,ANIM_ROUND=1.3,ANIM_END=2.0;
+const POSED={bandits:1,milice:1,lancier:1,archer:1,cavalier:1,chevalier:1};
 function animDur(a){return ANIM_INTRO+a.rec.length*ANIM_ROUND+ANIM_END;}
 function drawBattle(now,v,g,s){
   const a=UI.anim,T=(now-a.start)/1000;if(T>animDur(a)){UI.anim=null;return;}
@@ -1129,12 +1131,16 @@ function drawBattle(now,v,g,s){
   const k1=T<ANIM_INTRO?ease:1,k2=T<ANIM_INTRO?0:Math.min(1,(T-ANIM_INTRO)/0.7);
   const Ax=T<ANIM_INTRO?sx+(ex-sx)*k1:ex+(aTx-ex)*k2,Ay=T<ANIM_INTRO?sy+(ey-sy)*k1:ey+(aTy-ey)*k2;
   const Dx=cx+(dTx-cx)*ease,Dy=cy+(dTy-cy)*ease;
-  const items=[];
-  a.A.forEach((d,i)=>{const n=cnt('A',i);if(n<=0&&T>ANIM_INTRO+0.4)return;const o=(i-(a.A.length-1)/2)*sp,sh=fight?Math.sin(now/70+i)*s*.06:0;
-    items.push([Ax+qx*o+sh,Ay+qy*o,a.sea&&T<ANIM_INTRO*.8?'u_brigands':'u_bandits',n,.8]);});
-  defU.forEach(([d,i],j)=>{const n=cnt('D',i);if(n<=0&&T>ANIM_INTRO+0.4)return;const o=(j-(defU.length-1)/2)*sp,sh=fight?Math.sin(now/80+j*2)*s*.06:0;
-    items.push([Dx+qx*o+sh,Dy+qy*o,'u_'+d.k,n,.75]);});
-  items.sort((p,q)=>p[1]-q[1]).forEach(([x,y,n0,n,sc])=>{ctx.globalAlpha=n>0?1:.35;spr(n0,x,y,s*sc);ctx.globalAlpha=1;countTag(x,y+s*.22,n);});
+  const items=[],endT=ANIM_INTRO+a.rec.length*ANIM_ROUND,aMove=T<ANIM_INTRO+0.7,dMove=T<ANIM_INTRO;
+  const pose=(u,n,moving,i)=>{if(!POSED[u])return null;if(n<=0)return 'p_'+u+'_dead';if(T>=endT)return null;
+    if(moving||!fight)return 'p_'+u+'_walk'+(Math.floor(now/170+i)%2);return 'p_'+u+'_atk'+(((now/1000)/0.5+i*0.37)%1<0.5?0:1);};
+  a.A.forEach((d,i)=>{const n=cnt('A',i),o=(i-(a.A.length-1)/2)*sp,boat=a.sea&&T<ANIM_INTRO*.8;
+    items.push([Ax+qx*o,Ay+qy*o,boat?'u_brigands':pose('bandits',n,aMove,i)||'u_bandits',n,.8,(anyDef?Dx:cx)<Ax]);});
+  defU.forEach(([d,i],j)=>{const n=cnt('D',i),o=(j-(defU.length-1)/2)*sp;
+    items.push([Dx+qx*o,Dy+qy*o,pose(d.k,n,dMove,j+2)||'u_'+d.k,n,.75,Ax<Dx]);});
+  items.sort((p,q)=>p[1]-q[1]).forEach(([x,y,nm,n,sc,flip])=>{ctx.globalAlpha=n>0?1:.85;
+    if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);spr(nm,0,0,s*sc);ctx.restore();}else spr(nm,x,y,s*sc);
+    ctx.globalAlpha=1;if(n>0)countTag(x,y+s*.22,n);});
   if(fight){
     const src=[];a.D.forEach((d,i)=>{if(cnt('D',i)<=0||!d.a)return;
       if(d.k==='archer'){const j=defU.findIndex(([x])=>x.k==='archer');if(j>=0)src.push([Dx+qx*(j-(defU.length-1)/2)*sp,Dy+qy*(j-(defU.length-1)/2)*sp-s*.4]);}
@@ -1148,11 +1154,18 @@ function drawBattle(now,v,g,s){
       ctx.globalAlpha=1-fr;ctx.font='700 17px "Alegreya Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       if(la>0){ctx.fillStyle='#ffe2a0';ctx.fillText('−'+la+' brigands',Ax,Ay-s*1.15-fr*s*.6);}
       if(ld>0){ctx.fillStyle='#ffbfb0';ctx.fillText('−'+ld,Dx,Dy-s*1.15-fr*s*.6);}ctx.globalAlpha=1;}}
+}
+
+function battleBanner(now){const a=UI.anim,T=(now-a.start)/1000,ri=Math.max(0,Math.min(a.rec.length,Math.floor((T-ANIM_INTRO)/ANIM_ROUND)+1)),fight=T>ANIM_INTRO&&T<ANIM_INTRO+a.rec.length*ANIM_ROUND;
   const title=T<ANIM_INTRO?(a.sea?'Les brigands débarquent !':'Les brigands attaquent !'):fight?`Manche ${ri} sur ${a.rec.length}`:a.win==='d'?'Raid repoussé !':a.win==='a'?'Le village est pillé':'Les brigands se replient';
   ctx.font='700 22px Cinzel,Georgia,serif';const w=ctx.measureText(title).width+30;ctx.fillStyle='rgba(7,42,51,.9)';ctx.fillRect(CW/2-w/2,CH-96,w,38);
   ctx.fillStyle=!fight&&T>ANIM_INTRO?(a.win==='d'?'#cdf5b4':a.win==='a'?'#ffbfb0':'#f3ecdc'):'#f0b429';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,CW/2,CH-77);
   ctx.font='14px "Alegreya Sans",sans-serif';ctx.fillStyle='#cfe4e4';ctx.fillText('Touchez la carte pour passer',CW/2,CH-46);
 }
+function battleZoom(v,g,now){const a=UI.anim,T=(now-a.start)/1000,D=animDur(a);
+  const et=v.tiles[a.entry]||v.tiles[0],ct=v.tiles.find(t=>t.d===0)||v.tiles[0],[ex,ey]=P2(g,et),[cx,cy]=P2(g,ct);
+  const mx=(ex+cx)/2,my=(ey+cy)/2-g.s*.3,k0=Math.min(1,T/0.9),k1=Math.min(1,Math.max(0,(D-T)/0.9)),k=Math.min(k0,k1),e=k*k*(3-2*k),z=1+0.7*e;
+  return{z,fx:CW/2+(mx-CW/2)*e,fy:CH/2+(my-CH/2)*e};}
 function fleetPos(m){
   const I=isl(UI.isl),fv=vil(m.from);if(!fv)return null;
   let A=fv.i===UI.isl?H(fv.i,fv.s):null,Bt=null,bi;

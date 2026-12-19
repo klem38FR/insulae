@@ -694,7 +694,7 @@ def render_one(name):
     a = ROT.get(name, -0.45 if name.startswith('b_') else -0.35 if name.startswith('m_') else 0.0)
     if a:
         for o in SC.collection.objects:
-            if o.name not in before:
+            if o.name not in before and o.parent is None:
                 x, y = rot2(o.location.x, o.location.y, a)
                 o.location.x, o.location.y = x, y
                 o.rotation_euler.rotate(Euler((0, 0, a)))
@@ -951,3 +951,244 @@ def m_bandits():
     ball(0.045, -0.12, -0.3, 0.54, mat('#ff8a2a', 0.5, 7.0), sz=1.5)
 SPRITES['u_bandits'] = (m_bandits, 0.0)
 ROT['u_bandits'] = -0.5
+
+# ================================================================ v3.2 : personnages articulés et poses d’animation
+def empty(loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
+    e = bpy.data.objects.new("e", None)
+    SC.collection.objects.link(e)
+    e.location = loc; e.rotation_euler = rot; e.parent = parent
+    return e
+
+def kid(ob, parent):
+    ob.parent = parent
+    return ob
+
+# angles (rotation autour de l’axe Y, positif = vers l’arrière pour un membre pendant)
+# jambe G, jambe D, bras D, bras G, buste, inclinaison de l’arme (0 = verticale, + = vers l’avant)
+POSES = {
+    'walk0': (0.45, -0.45, -0.45, 0.45, 0.06, 0.25),
+    'walk1': (-0.45, 0.45, 0.45, -0.45, 0.06, 0.25),
+    'atk0': (0.2, -0.25, 2.3, 0.3, -0.18, -0.7),
+    'atk1': (-0.35, 0.4, -1.2, 0.5, 0.32, 1.55),
+    'dead': (0.1, -0.1, 0.3, -0.3, 0.0, 0.2),
+}
+
+def tool_geo(tool, s, pv):
+    wood, steel = mat('#7a5534'), mat('#c8ccd0', 0.3, 0, 0.9)
+    if tool == 'spear':
+        kid(cyl(0.012 * s, 0.8 * s, 0, 0, -0.25 * s, wood, 6), pv); kid(cone(0.025 * s, 0.09 * s, 0, 0, 0.55 * s, steel, 6), pv)
+    elif tool == 'pike':
+        kid(cyl(0.012 * s, 1.35 * s, 0, 0, -0.3 * s, wood, 6), pv); kid(cone(0.025 * s, 0.09 * s, 0, 0, 1.05 * s, steel, 6), pv)
+    elif tool == 'axe':
+        kid(cyl(0.013 * s, 0.42 * s, 0, 0, -0.1 * s, wood, 6), pv); kid(box(0.09 * s, 0.015 * s, 0.08 * s, 0.035 * s, 0, 0.24 * s, mat('#8a8f94', 0.4, 0, 0.7)), pv)
+    elif tool == 'sword':
+        kid(box(0.025 * s, 0.012 * s, 0.38 * s, 0, 0, 0.02 * s, steel), pv); kid(box(0.08 * s, 0.02 * s, 0.015 * s, 0, 0, 0.02 * s, mat('#b08a3a', 0.4, 0, 0.8)), pv)
+    elif tool == 'lance':
+        kid(cyl(0.016 * s, 1.15 * s, 0, 0, -0.25 * s, wood, 6), pv); kid(cone(0.03 * s, 0.1 * s, 0, 0, 0.9 * s, steel, 6), pv)
+        kid(box(0.01 * s, 0.12 * s, 0.07 * s, 0, 0.06 * s, 0.72 * s, mat('#c8432b', 0.6)), pv)
+    elif tool == 'bow':
+        for i in range(7):
+            a = -1.2 + i * 0.4
+            kid(cyl(0.009 * s, 0.07 * s, math.sin(a) * 0.03 * s + 0.03 * s, 0, math.cos(a) * 0.15 * s - 0.03 * s, wood, 4, ry=-a * 0.6), pv)
+        kid(cyl(0.003 * s, 0.3 * s, -0.005 * s, 0, -0.15 * s, mat('#e8e0c8'), 3), pv)
+
+def figure(x, y, body, s, hat, tool, shield, pose, flip=False, skin='#e0b48c'):
+    lL, lR, aR, aL, lean, tw = POSES[pose]
+    if flip and pose.startswith('walk'):
+        lL, lR, aR, aL = lR, lL, -aR, -aL
+    dead = pose == 'dead'
+    root = empty((x, y, 0.07 * s if dead else 0), (0, -1.45 if dead else 0, 0))
+    for side, ang in ((1, lL), (-1, lR)):
+        pv = empty((0, side * 0.04 * s, 0.2 * s), (0, ang, 0), root)
+        kid(cyl(0.032 * s, 0.2 * s, 0, 0, -0.2 * s, mat('#4a3a2a'), 6, 0.028 * s), pv)
+    tor = empty((0, 0, 0.2 * s), (0, lean, 0), root)
+    kid(cyl(0.085 * s, 0.23 * s, 0, 0, 0, mat(body), 8, 0.065 * s), tor)
+    kid(ball(0.065 * s, 0, 0, 0.3 * s, mat(skin), sub=1), tor)
+    if hat == 'helm':
+        kid(cyl(0.07 * s, 0.06 * s, 0, 0, 0.31 * s, mat('#9aa0a6', 0.35, 0, 0.8), 8, 0.03 * s), tor)
+    elif hat == 'hood':
+        kid(cone(0.08 * s, 0.14 * s, 0, 0, 0.28 * s, mat(body)), tor)
+    if shield == 'tall':
+        kid(box(0.03 * s, 0.15 * s, 0.28 * s, 0.07 * s, 0.08 * s, -0.02 * s, mat('#e8eef2')), tor)
+    elif shield:
+        kid(cyl(0.09 * s, 0.02 * s, 0.07 * s, 0.07 * s, 0.13 * s, mat(shield), 10, ry=math.pi / 2), tor)
+    # bras droit + arme (ou bras qui tire la corde)
+    if tool == 'bow':
+        drawn = {'atk0': -1.35, 'atk1': -0.5}.get(pose, aR)
+        bowa = {'atk0': -1.55, 'atk1': -1.55}.get(pose, 0.2)
+        pr = empty((0, -0.09 * s, 0.21 * s), (0, drawn, 0), tor)
+        kid(cyl(0.022 * s, 0.19 * s, 0, 0, -0.19 * s, mat(body), 6), pr)
+        pl = empty((0, 0.09 * s, 0.21 * s), (0, bowa, 0), tor)
+        kid(cyl(0.022 * s, 0.19 * s, 0, 0, -0.19 * s, mat(body), 6), pl)
+        bp = empty((0, 0, -0.2 * s), (0, -bowa - lean, 0), pl)
+        tool_geo('bow', s, bp)
+        if pose == 'atk0':
+            kid(cyl(0.004 * s, 0.32 * s, 0, 0, -0.02 * s, mat('#d8c9a6'), 3, ry=math.pi / 2), bp)
+        if pose == 'atk1':
+            kid(cyl(0.005 * s, 0.25 * s, 0.35 * s, 0, 0.05 * s, mat('#5a3a22'), 3, ry=math.pi / 2), bp)
+    else:
+        pr = empty((0, -0.095 * s, 0.21 * s), (0, aR, 0), tor)
+        kid(cyl(0.022 * s, 0.19 * s, 0, 0, -0.19 * s, mat(body), 6), pr)
+        kid(ball(0.025 * s, 0, 0, -0.2 * s, mat(skin)), pr)
+        if tool:
+            tp = empty((0, 0, -0.2 * s), (0, tw - aR - lean, 0), pr)
+            tool_geo(tool, s, tp)
+        pl = empty((0, 0.095 * s, 0.21 * s), (0, aL, 0), tor)
+        kid(cyl(0.022 * s, 0.19 * s, 0, 0, -0.19 * s, mat(body), 6), pl)
+    return root
+
+def horse_rig(x, y, s, coat, cloth, pose, rider_col, helm, weapon):
+    dead = pose == 'dead'
+    root = empty((x, y, 0.12 * s if dead else 0), (1.45 if dead else 0, 0, 0))
+    ang = {'walk0': (0.55, -0.5), 'walk1': (-0.5, 0.55), 'atk0': (-0.6, 0.3), 'atk1': (0.4, -0.3)}.get(pose, (0.1, -0.1))
+    for dx, a in ((0.25, ang[0]), (-0.25, ang[1])):
+        for dy in (-0.1, 0.1):
+            pv = empty((dx * s, dy * s, 0.47 * s), (0, a * (1 if dy > 0 else 0.7), 0), root)
+            kid(cyl(0.04 * s, 0.45 * s, 0, 0, -0.45 * s, mat('#4a3a2a'), 6, 0.032 * s), pv)
+    rear = 0.15 if pose == 'atk0' else 0
+    kid(ball(0.26 * s, 0, 0, 0.55 * s, mat(coat), sx=1.7, sy=0.8, sz=0.85), root)
+    if cloth:
+        kid(ball(0.25 * s, 0, 0, 0.5 * s, mat(cloth), sx=1.75, sy=0.9, sz=0.7), root)
+    kid(box(0.12 * s, 0.12 * s, 0.35 * s, 0.4 * s, 0, 0.62 * s, mat(coat), ry=-0.5 - rear), root)
+    kid(box(0.24 * s, 0.11 * s, 0.11 * s, 0.55 * s, 0, (0.88 + rear) * s, mat(coat), ry=0.3), root)
+    kid(box(0.05 * s, 0.06 * s, 0.3 * s, -0.45 * s, 0, 0.35 * s, mat('#3a2a1a'), ry=0.4 + (0.3 if pose.startswith('walk') else 0)), root)
+    lean = {'atk0': -0.15, 'atk1': 0.25}.get(pose, 0.05)
+    tor = empty((-0.02 * s, 0, 0.66 * s), (0, lean, 0), root)
+    kid(cyl(0.1 * s, 0.28 * s, 0, 0, 0, mat(rider_col), 8, 0.08 * s), tor)
+    kid(ball(0.075 * s, 0, 0, 0.36 * s, mat('#b8bcc0', 0.3, 0, 0.9) if helm else mat('#e0b48c')), tor)
+    if helm:
+        kid(cone(0.03 * s, 0.12 * s, 0, 0, 0.42 * s, mat('#c8432b')), tor)
+        kid(cyl(0.1 * s, 0.02 * s, 0.02 * s, 0.12 * s, 0.12 * s, mat('#f0b429'), 10, rx=math.pi / 2), tor)
+    else:
+        kid(cone(0.085 * s, 0.13 * s, 0, 0, 0.36 * s, mat('#4f7a3a')), tor)
+    aR = {'atk0': 1.9, 'atk1': -1.3}.get(pose, -0.3)
+    tw = ({'atk0': 0.9, 'atk1': 1.55}.get(pose, 0.45) if weapon == 'lance' else {'atk0': -0.8, 'atk1': 1.7}.get(pose, 0.3))
+    pr = empty((0, -0.12 * s, 0.26 * s), (0, aR, 0), tor)
+    kid(cyl(0.025 * s, 0.2 * s, 0, 0, -0.2 * s, mat(rider_col), 6), pr)
+    tp = empty((0, 0, -0.2 * s), (0, tw - aR - lean, 0), pr)
+    tool_geo(weapon, s, tp)
+    return root
+
+TROOPS = {
+    'bandits': dict(hat='hood', pos=[(-0.3, 0.12, '#3a3a2e', 'axe', '#6b4426'), (0.05, 0.28, '#5a2a22', 'spear', None), (0.32, 0.02, '#4a3a2a', 'axe', '#6b4426'), (-0.05, -0.22, '#2e3a3a', 'axe', None)]),
+    'milice': dict(hat='helm', pos=[(x, y, '#8f3b26', 'spear', '#f0b429') for (x, y) in [(-0.3, 0.1), (0.05, 0.25), (0.35, 0.05), (-0.1, -0.2), (0.25, -0.3)]]),
+    'lancier': dict(hat='helm', pos=[(x, y, '#2f5f9a', 'pike', 'tall') for (x, y) in [(-0.35, 0.1), (-0.05, 0.25), (0.25, 0.1), (-0.2, -0.18), (0.1, -0.25)]]),
+    'archer': dict(hat='hood', pos=[(x, y, '#4f7a3a', 'bow', None) for (x, y) in [(-0.3, 0.12), (0.05, 0.26), (0.35, 0.06), (-0.05, -0.2)]]),
+}
+
+def m_pose(unit, pose):
+    if unit in TROOPS:
+        d = TROOPS[unit]
+        for j, (x, y, body, tool, sh) in enumerate(d['pos']):
+            figure(x, y, body, 1.25, d['hat'], tool, sh, pose, flip=bool(j % 2))
+    elif unit == 'cavalier':
+        for j, (x, y, c) in enumerate([(-0.28, 0.12, '#8a5a32'), (0.3, -0.12, '#5a3a22')]):
+            p = pose if not pose.startswith('walk') or j % 2 == 0 else ('walk1' if pose == 'walk0' else 'walk0')
+            horse_rig(x, y, 0.95, c, None, p, '#7a5534', False, 'sword')
+    elif unit == 'chevalier':
+        horse_rig(0, 0, 1.3, '#e9e4d8', '#2f5f9a', pose, '#9aa0a6', True, 'lance')
+
+POSE_UNITS = ['bandits', 'milice', 'lancier', 'archer', 'cavalier', 'chevalier']
+POSE_NAMES = ['walk0', 'walk1', 'atk0', 'atk1', 'dead']
+for u in POSE_UNITS:
+    for p in POSE_NAMES:
+        SPRITES['p_%s_%s' % (u, p)] = ((lambda u=u, p=p: m_pose(u, p)), 0.0)
+        ROT['p_%s_%s' % (u, p)] = -0.6 if u in ('cavalier', 'chevalier') else -0.5
+NEW_POSES = ['p_%s_%s' % (u, p) for u in POSE_UNITS for p in POSE_NAMES]
+
+# ================================================================ v3.3 : cheval redessiné
+HORSE_GAIT = {  # (épaule/hanche avant, genou avant, hanche arrière, jarret arrière) pour les paires gauche/droite
+    'idle': ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0)),
+    'walk0': ((-0.55, 0.9, 0.45, -0.5), (0.35, 0.1, -0.35, -0.1)),
+    'walk1': ((0.35, 0.1, -0.35, -0.1), (-0.55, 0.9, 0.45, -0.5)),
+    'atk0': ((-0.8, 1.3, 0.15, -0.2), (-0.7, 1.1, 0.1, -0.15)),
+    'atk1': ((0.3, 0.2, -0.4, -0.2), (0.25, 0.15, -0.35, -0.15)),
+    'dead': ((0.3, 0.4, -0.3, -0.3), (0.1, 0.2, -0.2, -0.2)),
+}
+
+def horse_rig(x, y, s, coat, cloth, pose, rider_col, helm, weapon, mane=None):
+    dead = pose == 'dead'
+    root = empty((x, y, 0.16 * s if dead else 0), (1.5 if dead else 0, 0, 0))
+    mc = mat(coat); dk = mat(mane or ('#d8d0c0' if coat in ('#e9e4d8', '#f0ece4') else '#2e2016'))
+    hoof = mat('#2a2420', 0.5)
+    rear = 0.22 if pose == 'atk0' else 0.0
+    body = empty((0, 0, 0), (0, -rear, 0), root)        # le corps se cabre en armant
+    # tronc : poitrail, ventre, croupe
+    kid(ball(0.2 * s, 0.0, 0, 0.66 * s, mc, sx=1.55, sy=0.95, sz=1.0, sub=2), body)
+    kid(ball(0.185 * s, 0.27 * s, 0, 0.7 * s, mc, sx=1.0, sy=0.92, sz=1.05, sub=2), body)
+    kid(ball(0.2 * s, -0.27 * s, 0, 0.72 * s, mc, sx=1.05, sy=1.0, sz=1.0, sub=2), body)
+    # jambes à deux segments, genou et sabot
+    gait = HORSE_GAIT.get(pose, HORSE_GAIT['idle'])
+    for side, g in ((1, gait[0]), (-1, gait[1])):
+        for front, (hip, knee) in ((True, (g[0], g[1])), (False, (g[2], g[3]))):
+            px = (0.3 if front else -0.3) * s
+            pv = empty((px, side * 0.1 * s, 0.6 * s), (0, hip, 0), body)
+            kid(cyl(0.055 * s, 0.3 * s, 0, 0, -0.3 * s, mc, 8, 0.042 * s), pv)
+            kn = empty((0, 0, -0.3 * s), (0, knee, 0), pv)
+            kid(ball(0.042 * s, 0, 0, 0, mc), kn)
+            kid(cyl(0.032 * s, 0.26 * s, 0, 0, -0.26 * s, mc, 8, 0.028 * s), kn)
+            kid(cyl(0.04 * s, 0.05 * s, 0, 0, -0.3 * s, hoof, 8, 0.045 * s), kn)
+    # encolure, tête, oreilles, crinière
+    nk = empty((0.36 * s, 0, 0.78 * s), (0, 0.55, 0), body)
+    kid(cyl(0.1 * s, 0.4 * s, 0, 0, 0, mc, 8, 0.065 * s), nk)
+    for i in range(6):
+        kid(box(0.03 * s, 0.025 * s, 0.07 * s, -0.08 * s + i * 0.004 * s, 0, 0.04 * s + i * 0.065 * s, dk, ry=-0.2), nk)
+    hd_ = empty((0, 0, 0.4 * s), (0, 1.35, 0), nk)
+    kid(cyl(0.075 * s, 0.32 * s, 0, 0, -0.03 * s, mc, 8, 0.045 * s), hd_)
+    kid(ball(0.05 * s, 0.0, 0, 0.29 * s, mat('#3a2a20') if coat not in ('#e9e4d8',) else mat('#bfb5a5'), sx=1.0, sy=1.0, sz=0.8), hd_)
+    for sd in (-1, 1):
+        kid(cone(0.025 * s, 0.08 * s, -0.06 * s, sd * 0.04 * s, -0.02 * s, mc, 5), hd_).rotation_euler = (0, -1.4, 0)
+        kid(ball(0.012 * s, 0.035 * s, sd * 0.06 * s, 0.05 * s, mat('#111111', 0.3)), hd_)
+    kid(box(0.012 * s, 0.16 * s, 0.012 * s, 0.03 * s, 0, 0.18 * s, mat('#4a2e1a')), hd_)       # bride
+    # queue
+    tl = empty((-0.48 * s, 0, 0.78 * s), (0, -2.5 + (0.45 if pose.startswith('walk') or pose == 'atk1' else 0), 0), body)
+    kid(cyl(0.05 * s, 0.42 * s, 0, 0, 0, dk, 7, 0.015 * s), tl)
+    # caparaçon, selle, rênes
+    if cloth:
+        kid(ball(0.215 * s, 0.0, 0, 0.6 * s, mat(cloth), sx=1.75, sy=1.02, sz=0.72, sub=2), body)
+        kid(box(0.22 * s, 0.3 * s, 0.03 * s, 0.33 * s, 0, 0.6 * s, mat('#f0b429', 0.5)), body)
+    kid(box(0.24 * s, 0.24 * s, 0.05 * s, -0.02 * s, 0, 0.84 * s, mat('#5a3420')), body)
+    kid(box(0.05 * s, 0.26 * s, 0.07 * s, 0.1 * s, 0, 0.87 * s, mat('#4a2a18')), body)
+    kid(cyl(0.006 * s, 0.36 * s, 0.18 * s, 0, 0.95 * s, mat('#3a2414'), 4, ry=1.0), body)
+    # cavalier assis, jambes de part et d'autre
+    lean = {'atk0': -0.15, 'atk1': 0.25}.get(pose, 0.05)
+    tor = empty((-0.02 * s, 0, 0.88 * s), (0, lean, 0), body)
+    for sd in (-1, 1):
+        lg = empty((0.02 * s, sd * 0.12 * s, 0.02 * s), (0, -0.5, 0), tor)
+        kid(cyl(0.03 * s, 0.24 * s, 0, 0, -0.22 * s, mat('#4a3a2a'), 6), lg)
+    kid(cyl(0.1 * s, 0.28 * s, 0, 0, 0, mat(rider_col), 8, 0.08 * s), tor)
+    kid(ball(0.075 * s, 0, 0, 0.36 * s, mat('#b8bcc0', 0.3, 0, 0.9) if helm else mat('#e0b48c')), tor)
+    if helm:
+        kid(cone(0.03 * s, 0.12 * s, 0, 0, 0.42 * s, mat('#c8432b')), tor)
+        kid(cyl(0.1 * s, 0.02 * s, 0.03 * s, 0.13 * s, 0.13 * s, mat('#f0b429'), 10, rx=math.pi / 2), tor)
+    else:
+        kid(cone(0.085 * s, 0.13 * s, 0, 0, 0.36 * s, mat('#4f7a3a')), tor)
+    aR = {'atk0': 1.9, 'atk1': -1.3}.get(pose, -0.3)
+    tw = ({'atk0': 0.9, 'atk1': 1.55}.get(pose, 0.45) if weapon == 'lance' else {'atk0': -0.8, 'atk1': 1.7}.get(pose, 0.3))
+    pr = empty((0, -0.12 * s, 0.26 * s), (0, aR, 0), tor)
+    kid(cyl(0.025 * s, 0.2 * s, 0, 0, -0.2 * s, mat(rider_col), 6), pr)
+    tp = empty((0, 0, -0.2 * s), (0, tw - aR - lean, 0), pr)
+    tool_geo(weapon, s, tp)
+    return root
+
+def m_cavalier():
+    for j, (x, y, c) in enumerate([(-0.3, 0.14, '#8a5a32'), (0.32, -0.14, '#5a3a22')]):
+        horse_rig(x, y, 0.9, c, None, 'idle', '#7a5534', False, 'sword')
+
+def m_chevalier():
+    horse_rig(0, 0, 1.25, '#e9e4d8', '#2f5f9a', 'idle', '#9aa0a6', True, 'lance')
+
+def m_pose_cav(unit, pose):
+    if unit == 'cavalier':
+        for j, (x, y, c) in enumerate([(-0.3, 0.14, '#8a5a32'), (0.32, -0.14, '#5a3a22')]):
+            p = pose if not pose.startswith('walk') or j % 2 == 0 else ('walk1' if pose == 'walk0' else 'walk0')
+            horse_rig(x, y, 0.9, c, None, p, '#7a5534', False, 'sword')
+    else:
+        horse_rig(0, 0, 1.25, '#e9e4d8', '#2f5f9a', pose, '#9aa0a6', True, 'lance')
+
+SPRITES['u_cavalier'] = (m_cavalier, 0.0)
+SPRITES['u_chevalier'] = (m_chevalier, 0.0)
+for u in ('cavalier', 'chevalier'):
+    for p in POSE_NAMES:
+        SPRITES['p_%s_%s' % (u, p)] = ((lambda u=u, p=p: m_pose_cav(u, p)), 0.0)
+HORSE_SPRITES = ['u_cavalier', 'u_chevalier'] + ['p_%s_%s' % (u, p) for u in ('cavalier', 'chevalier') for p in POSE_NAMES]
