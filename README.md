@@ -24,7 +24,7 @@ La partie est enregistrée dans le `localStorage` du navigateur. Au retour, le j
 
 **Murs et porte.** Toute case du bord qui n'est pas une montagne est une brèche. Palissades, murailles et portes la ferment ; plus un village est ouvert, plus les brigands frappent fort et pillent. Une porte est nécessaire pour envoyer des troupes explorer l'île.
 
-**Armée.** La caserne recrute hommes d'armes, archers, lanciers, cavaliers, chevaliers et glaneurs. Archers ×1,5 contre l'infanterie, lanciers ×2,5 contre la cavalerie, cavalerie ×1,5 contre les archers. Le chantier naval, bâti au bord de l'eau, construit barques, nefs, galères, nefs de colons et caraques (les trois derniers exigent la côte). Traverser vers une autre île demande assez de places à bord.
+**Armée.** La caserne recrute hommes d'armes, archers, lanciers, cavaliers, chevaliers et glaneurs. Archers ×1,5 contre l'infanterie, lanciers ×2,5 contre la cavalerie, cavalerie ×1,5 contre les archers. Le chantier naval, bâti au bord de l'eau, construit barques, nefs, galères, nefs de colons et caraques (les trois derniers exigent la côte). Traverser vers une autre île demande assez de places à bord. On recrute dans le bâtiment lui-même (caserne, chantier naval, abbaye, chaumières pour les serfs) : chacun a sa propre file, et les files avancent en parallèle ; l'onglet Ost résume l'armée et ouvre chaque bâtiment.
 
 **Explorations.** Depuis la porte, les troupes explorent les cases vides de l'île : plaines et prairies rapportent peu, forêts un peu plus, collines bien, montagnes beaucoup (grottes, nains forgerons, tribus de gobelins, sommets, caves oubliées, et parfois un dragon). Une case explorée récemment rapporte moins.
 

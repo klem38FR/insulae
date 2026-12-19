@@ -178,7 +178,12 @@ const U={
  caraque:{n:'Caraque de guerre',c:{b:3000,p:600,v:1200},a:150,h:700,cg:300,sp:1.2,t:'nav',pl:60,sea:1,bld:'chantier',req:{b:{chantier:5},r:{ingenierie:3}},d:'Navire de guerre : 60 places.'},
  serf:{n:'Serfs',c:{v:120},a:0,h:5,cg:0,sp:0,stay:1,req:{},d:'+12 main-d’œuvre chacun. Restent au village ; un raid réussi en tue.'}
 };
-const UBLD={caserne:'Caserne',chantier:'Chantier naval',abbaye:'Abbaye',none:'Village'};
+const UBLD={caserne:'Caserne',chantier:'Chantier naval',abbaye:'Abbaye',none:'Chaumières'};
+const QB=k=>U[k].bld||'none';
+const QFROM={caserne:'caserne',chantier:'chantier',abbaye:'abbaye',chaumiere:'none'};
+const QBLD={caserne:'caserne',chantier:'chantier',abbaye:'abbaye',none:'chaumiere'};
+const QTITLE={caserne:'Recruter des troupes',chantier:'Construire des navires',abbaye:'Former des moines',none:'Accueillir des serfs'};
+const vq=(v,g)=>{if(!v.qs){v.qs={};for(const q of v.q||[])(v.qs[QB(q.k)]=v.qs[QB(q.k)]||[]).push(q);v.q=[];}return v.qs[g]||(v.qs[g]=[]);};
 const MUL={arc:{inf:1.5,lan:1.5},lan:{cav:2.5},cav:{arc:1.5}};
 const BAND={brigand:{n:'Brigands',a:9,h:40,t:'inf',c:{b:40,v:40}},chef:{n:'Chefs de bande',a:35,h:150,t:'inf',c:{b:150,p:50,v:100}},mercenaire:{n:'Mercenaires',a:70,h:320,t:'cav',c:{b:300,p:150,v:150}},loup:{n:'Loups',a:6,h:25,t:'cav',c:{}},
  gobelin:{n:'Gobelins',a:7,h:25,t:'inf',c:{b:10}},ogre:{n:'Ogres',a:55,h:380,t:'inf',c:{p:100}},dragon:{n:'Dragon',a:220,h:3000,t:'mon',c:{p:2000}}};
@@ -458,8 +463,8 @@ function tick(dt,calm=false){
   for(const v of S.vil){const r=RT.get(v.id);
     for(const k of RK){const x=r[k];if(x>0)v.res[k]=Math.max(v.res[k],Math.min(r.cap,v.res[k]+x*dt));else v.res[k]=Math.max(0,v.res[k]+x*dt);}
     for(const t of v.tiles)if(t.u&&S.t>=t.u.end){t.l++;t.u=null;log(`${v.name} : ${B[t.b].n} niveau ${t.l} achevé.`);if(t.b==='bibliotheque')win('sci');}
-    let left=dt;
-    while(v.q.length&&left>0){const q=v.q[0],need=q.per-q.prog;if(left>=need){left-=need;q.prog=0;q.n--;v.units[q.k]=(v.units[q.k]||0)+1;if(q.n<=0)v.q.shift();}else{q.prog+=left;left=0;}}}
+    for(const g of ['caserne','chantier','abbaye','none']){const Q=vq(v,g);let left=dt;
+    while(Q.length&&left>0){const q=Q[0],need=q.per-q.prog;if(left>=need){left-=need;q.prog=0;q.n--;v.units[q.k]=(v.units[q.k]||0)+1;if(q.n<=0){Q.shift();if(!Q.length)log(`${v.name} : ${U[q.k].n} prêts (${UBLD[g].toLowerCase()}).`);}}else{q.prog+=left;left=0;}}}}
   for(const rt of [...S.routes]){const a=vil(rt.from),b=vil(rt.to);if(!routeOK(a,b)){S.routes=S.routes.filter(x=>x!==rt);log('Une route commerciale est rompue (port manquant).','bad');continue;}
     const room=Math.max(0,cap(b)-b.res[rt.res]),x=Math.min(rt.rate*dt,a.res[rt.res],room);a.res[rt.res]-=x;b.res[rt.res]+=x;}
   if(S.rq&&S.t>=S.rq.end){const q=S.rq;S.rq=null;
@@ -662,7 +667,13 @@ function research(k){if(S.rq)return;const v=cur(),l=lvlR(k),c=rCost(k,l);if(!can
 function choosePiv(id,k){if(S.rq||S.piv[id])return;const p=PIV.find(x=>x.id===id),v=cur();if(!can(v,p.c)||totalR()<p.need)return;
   pay(v,p.c);S.rq={k,piv:id,end:S.t+300,dur:300};render();}
 function recruit(k){const v=cur(),n=Math.max(0,Math.floor(+UI.q[k]||0));if(!n||uMiss(k,v).length)return;
-  const tot=scaleC(uCost(k),n);if(!can(v,tot))return;pay(v,tot);v.q.push({k,n,per:uTime(k,v),prog:0});UI.q[k]='';render();}
+  const tot=scaleC(uCost(k),n);if(!can(v,tot))return;pay(v,tot);vq(v,QB(k)).push({k,n,per:uTime(k,v),prog:0});UI.q[k]='';render();}
+function queueHTML(v,g){const Q=vq(v,g);return Q.length?'<div class="card"><b>En cours</b>'+Q.map((q,i)=>`<div>${q.n} × ${U[q.k].n}${i===0?' · '+ft(q.per-q.prog+(q.n-1)*q.per)+bar(q.prog,q.per):''}</div>`).join('')+'</div>':'';}
+function recruitHTML(v,g){let h=queueHTML(v,g);
+  for(const[k,d]of Object.entries(U)){if(QB(k)!==g)continue;const miss=uMiss(k,v),c=uCost(k);
+    h+=`<div class="card"><div class="row"><span class="icw">${ico('u_'+k,58)}</span><div><b>${d.n}</b> <span class="tag">${v.units[k]||0} au village</span><br><span class="muted">${d.d}</span><br><span class="muted">${d.stay?'':`Att. ${d.a} · PV ${d.h} · charge ${d.cg} · vitesse ${dec(d.sp)}${d.pl?' · '+d.pl+' places':d.t!=='nav'&&d.t?' · '+(d.sz||1)+' place'+((d.sz||1)>1?'s':''):''}`}</span><br><span class="cost">${costH(c,v)} · ${ft(uTime(k,v))} l’unité</span>${miss.length?`<br><span class="tag red">Requiert ${miss.join(', ')}</span>`:''}</div>
+    <div style="flex:0 0 auto;display:flex;gap:6px"><input class="qty" type="number" min="0" inputmode="numeric" id="q-${k}" data-f="q.${k}" aria-label="Quantité ${d.n}" ${miss.length?'disabled':''}><button data-a="rec" data-k="${k}" ${miss.length?'disabled':''}>${d.t==='nav'?'Construire':'Recruter'}</button></div></div></div>`;}
+  return h;}
 function trade(){const v=cur(),f=UI.form,a=Math.floor(+f.ma||0);if(!portLv(v)||f.mg===f.mr||a<=0||v.res[f.mg]<a||a>800*portLv(v))return;
   const g=tradeGain(v,a,f.mg,f.mr);v.res[f.mg]-=a;v.res[f.mr]+=g;log(`Comptoir (${isl(v.i).n}) : ${fmt(a)} ${RN[f.mg]} échangés contre ${fmt(g)} ${RN[f.mr]}.`);render();}
 function openRoute(){const v=cur(),f=UI.form,b=vil(+f.rt),r=Math.max(0,+f.rq||0);
@@ -765,7 +776,8 @@ P.village=()=>{
       if(t.d===R2&&t.b!=='palissade')h+=`<p class="tag red">Sur le bord : cette case reste une brèche.</p>`;
       if(t.u)h+=`<p>${t.l?'Amélioration vers le niveau '+(t.l+1):'Construction'} : ${ft(t.u.end-S.t)}</p>${bar(t.u.dur-(t.u.end-S.t),t.u.dur)}`;
       else if(!d.uniq){const cost=bCost(t.b,t.l,t.c);h+=`<div class="row" style="margin-top:8px"><div class="cost">Niveau ${t.l+1} : ${costH(cost,v)} · ${ft(bTime(cost,v))}</div><button data-a="up" ${can(v,cost)?'':'disabled'}>Améliorer</button></div>`;}
-      if(!t.u)h+=`<p style="margin-top:10px"><button class="ghost" data-a="demo">Démolir</button></p>`;}
+      if(!t.u)h+=`<p style="margin-top:10px"><button class="ghost" data-a="demo">Démolir</button></p>`;
+      if(t.l&&QFROM[t.b])h+=`<h4>${QTITLE[QFROM[t.b]]}</h4><p class="muted">Une seule file par bâtiment ; ${t.b==='chaumiere'?'':'les niveaux de tous vos '+(t.b==='chantier'?'chantiers':t.b==='abbaye'?'abbayes':'casernes')+' du village se cumulent pour la vitesse ; '}les autres bâtiments produisent en parallèle.</p>`+recruitHTML(v,QFROM[t.b]);}
     h+='</div>';}
   else h+=`<p class="muted">Touchez une case du village pour y bâtir. Un exemplaire supplémentaire d’un bâtiment coûte deux fois plus (une fois et demie pour les défenses) ; les chantiers avancent en parallèle.</p>`;
   const br=breaches(v),r=rates(v),nb=neighbors(v),ab=r.ab;
@@ -821,13 +833,13 @@ P.recherche=()=>{
     h+=`<div class="card"><b>${p.n}</b> <span class="muted">· ${totalR()}/${p.need} niveaux de savoir requis · ${costH(p.c,v)}</span>`+p.o.map(o=>`<div class="row" style="margin-top:8px"><div><b>${o.n}</b>${ch===o.k?' <span class="tag ok">choisie</span>':''}<br><span class="muted">${o.d}</span></div>${ch?'':`<button data-a="piv" data-p="${p.id}" data-k="${o.k}" ${S.rq||totalR()<p.need||!can(v,p.c)?'disabled':''}>Choisir</button>`}</div>`).join('')+'</div>';}
   return h;};
 P.ost=()=>{
-  const v=cur();let h=`<h3>Ost ${deN(v.name)}</h3><p class="muted">Attaque ×${dec(atkM(),2)} · PV ×${dec(hpM(),2)} (Forge, Armures, voie).</p>`;
-  if(v.q.length)h+=`<div class="card"><b>Recrutement</b>`+v.q.map((q,i)=>`<div>${q.n} ${U[q.k].n}${i===0?bar(q.prog,q.per):''}</div>`).join('')+'</div>';
-  let grp='';
-  for(const[k,d]of Object.entries(U)){const miss=uMiss(k,v),c=uCost(k),g=d.bld||'none';
-    if(g!==grp){grp=g;h+=`<h4>${UBLD[g]}${g!=='none'?` <span class="muted">(niv. cumulés ${sumB(v,g)})</span>`:''}</h4>`;}
-    h+=`<div class="card"><div class="row"><span class="icw">${ico('u_'+k,58)}</span><div><b>${d.n}</b> <span class="tag">${v.units[k]||0} au village</span><br><span class="muted">${d.d}</span><br><span class="muted">${d.stay?'':`Att. ${d.a} · PV ${d.h} · charge ${d.cg} · vitesse ${dec(d.sp)}${d.pl?' · '+d.pl+' places':d.t!=='nav'&&d.t?' · '+(d.sz||1)+' place'+((d.sz||1)>1?'s':''):''}`}</span><br><span class="cost">${costH(c,v)} · ${ft(uTime(k,v))} l’unité</span>${miss.length?`<br><span class="tag red">Requiert ${miss.join(', ')}</span>`:''}</div>
-    <div style="flex:0 0 auto;display:flex;gap:6px"><input class="qty" type="number" min="0" inputmode="numeric" id="q-${k}" data-f="q.${k}" aria-label="Quantité ${d.n}" ${miss.length?'disabled':''}><button data-a="rec" data-k="${k}" ${miss.length?'disabled':''}>Recruter</button></div></div></div>`;}
+  const v=cur();let h=`<h3>Ost ${deN(v.name)}</h3><p class="muted">Attaque ×${dec(atkM(),2)} · PV ×${dec(hpM(),2)} (Forge, Armures, voie). Les unités se recrutent dans leur bâtiment : touchez-le dans le village, ou ouvrez-le ici.</p>`;
+  for(const g of ['caserne','chantier','abbaye','none']){const b=QBLD[g],has=maxB(v,b)>0,list=Object.keys(U).filter(k=>QB(k)===g);
+    if(g==='abbaye'&&!has&&!lvlR('theologie'))continue;
+    const here=list.filter(k=>v.units[k]>0);
+    h+=`<div class="card"><div class="row"><span class="icw">${ico(bIco(b),56)}</span><div><b>${B[b].n}</b>${has?` <span class="tag gold">niv. cumulés ${sumB(v,b)}</span>`:' <span class="tag red">non bâti</span>'}<br><span class="muted">${here.length?here.map(k=>v.units[k]+' '+U[k].n).join(' · '):'Aucune unité de ce bâtiment au village.'}</span></div>${has?`<button data-a="gob" data-b="${b}">Ouvrir</button>`:''}</div>${queueHTML(v,g)}</div>`;}
+  const away=S.m.filter(m=>m.from===v.id);
+  if(away.length)h+=`<h4>En route</h4><p class="muted">${away.map(m=>MT[m.type]+' : '+Object.entries(m.u).map(([k,n])=>n+' '+U[k].n).join(', ')).join('<br>')}</p>`;
   return h;};
 P.flottes=()=>{
   const v=cur(),f=UI.form,c=missionCheck();
@@ -910,6 +922,7 @@ const enter=id=>{UI.vid=id;UI.view='village';UI.tab='village';UI.sel=-1;render()
 const ACT={
  build:d=>build(UI.sel,d.k),up:()=>upgrade(UI.sel),demo:()=>demolish(UI.sel),sel:d=>{UI.sel=+d.i;render();},
  res:d=>research(d.k),piv:d=>choosePiv(d.p,d.k),rec:d=>recruit(d.k),
+ gob:d=>{const v=cur(),i=v.tiles.findIndex(t=>t.b===d.b&&t.l>0);if(i<0)return;UI.sel=i;UI.view='village';UI.tab='village';render();},
  isl:d=>{UI.isl=+d.i;UI.hx=-1;UI.view='ile';render();},goto:d=>enter(+d.v),
  prep:d=>{UI.form.type=d.t;UI.form.ti=UI.isl;UI.form.ts=UI.hx;UI.tab='flottes';render();},send:()=>sendMission(),
  trade:()=>trade(),route:()=>openRoute(),unroute:d=>closeRoute(d.i)
