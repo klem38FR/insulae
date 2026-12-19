@@ -139,7 +139,7 @@ const B={
  port:{n:'Port',c:{b:600,p:300},g:1.8,on:'eau',d:'Sur l’eau de la côte (port maritime) ou sur la rivière (port fluvial). Ouvre le comptoir et les routes commerciales ; un port maritime lance aussi les expéditions vers les contrées sauvages.'},
  palissade:{n:'Palissade',c:{b:120,p:20},g:1.5,def:1,on:'bord',d:'Ferme une brèche du bord du village. +60 PV de défense par niveau.'},
  muraille:{n:'Muraille',c:{b:200,p:500},g:1.6,def:1,on:'bord',req:{r:{maconnerie:2}},d:'Mur de pierre : ferme une brèche. +150 PV de défense par niveau.'},
- porte:{n:'Porte',c:{b:300,p:250},g:1.6,def:1,on:'bord',d:'Ferme la brèche (+40 PV par niveau) et laisse sortir vos troupes explorer les cases de l’île.'},
+ porte:{n:'Porte',c:{b:300,p:250},g:1.6,def:1,on:'bord',d:'Ferme la brèche (+40 PV par niveau) tout en laissant sortir vos troupes : indispensable pour explorer l’île quand tout le bord est fermé.'},
  tour:{n:'Tour d’archers',c:{b:150,p:50},g:1.6,def:1,req:{b:{caserne:1}},d:'Défense : 20 att. et 120 PV par niveau.'},
  trebuchet:{n:'Trébuchet',c:{b:800,p:600,v:100},g:1.6,def:1,req:{r:{ingenierie:2}},d:'Défense lourde : 80 att. et 250 PV par niveau.'},
  rempart:{n:'Rempart',c:{b:2000,p:2000},g:1.7,def:1,req:{r:{maconnerie:3}},d:'Absorbe 150 dégâts par manche et par niveau.'},
@@ -307,6 +307,7 @@ const occupied=(i,s)=>!!(villageAt(i,s)||campAt(i,s)||neutAt(i,s)||H(i,s)?.com);
 const allyNb=v=>S.neut.filter(n=>n.ally&&n.i===v.i&&hd(H(n.i,n.s),H(v.i,v.s))===1);
 const advanced=()=>S.vil.length>=3||totalR()>=12||S.vil.some(v=>v.i!==0);
 const hasGate=v=>v.tiles.some(t=>t.b==='porte'&&t.l>0);
+const canExit=v=>hasGate(v)||breaches(v).open>0;
 const tileAtQR=(v,q,r)=>v.tiles.find(t=>t.q===q&&t.r===r);
 const nearWater=(v,t,kinds)=>DIRS.some(([a,b])=>{const x=tileAtQR(v,t.q+a,t.r+b);return x&&kinds.includes(x.k);});
 const seaYard=v=>v.tiles.some(t=>t.b==='chantier'&&t.l>0&&nearWater(v,t,['eau']));
@@ -699,7 +700,7 @@ function missionCheck(){
   if(!err&&over&&need>have)err=`Pas assez de places à bord (${need} pour ${have}) : ajoutez des navires.`;
   if(!err&&f.type==='expedition'&&!seaPort(v))err='Il faut un port maritime pour partir vers les contrées sauvages.';
   if(!err&&f.type==='exploration'){
-    if(!hasGate(v))err='Bâtissez une porte dans le mur du village pour sortir explorer.';
+    if(!canExit(v))err='Le village est entièrement clos : bâtissez une porte pour que vos troupes puissent sortir.';
     else if(to.i!==v.i)err='On n’explore que les cases de l’île du village.';
     else if(occupied(to.i,to.s))err='Cette case est occupée : choisissez une case vide.';
     else if(Object.keys(u).some(k=>U[k].t==='nav'))err='Les navires ne peuvent pas explorer à terre.';}
@@ -821,7 +822,7 @@ P.ile=()=>{
   if(v)h+=`<p>Votre village : <b>${v.name}</b></p>`;
   if(c)h+=`<p><span class="tag red">Repaire de brigands</span> ${c.spied?Object.entries(c.u).filter(([,n])=>n>0).map(([k2,n])=>n+' '+BAND[k2].n).join(', ')+' (dernier rapport)':'Forces inconnues : envoyez un éclaireur.'}</p>`;
   if(!occupied(i,k)&&isSite(i,k))h+=`<p class="muted">${S.camps.some(x=>x.i===i)?'Site libre, mais l’île est tenue par des brigands.':'Site libre.'} Cartographie ${cartoReq(i)} requise.</p>`;
-  if(!occupied(i,k))h+=`<p class="muted">Exploration (porte requise) : ${X.t==='mont'?'<b>très rentable</b> : grottes, nains, gobelins… et parfois un dragon':X.t==='collines'?'assez rentable : filons, tertres, gobelins':X.t==='foret'?'rentabilité moyenne : bois, gibier, loups, brigands':'peu rentable : champs, bergers, brigands errants'}.${X.ex&&S.t-X.ex<1800?' Explorée récemment : butin réduit.':''}</p>`;
+  if(!occupied(i,k))h+=`<p class="muted">Exploration (par une brèche ou une porte) : ${X.t==='mont'?'<b>très rentable</b> : grottes, nains, gobelins… et parfois un dragon':X.t==='collines'?'assez rentable : filons, tertres, gobelins':X.t==='foret'?'rentabilité moyenne : bois, gibier, loups, brigands':'peu rentable : champs, bergers, brigands errants'}.${X.ex&&S.t-X.ex<1800?' Explorée récemment : butin réduit.':''}</p>`;
   if(db)h+=`<p>Butin au sol : ${fmt(db.b)} bois, ${fmt(db.p)} pierre.</p>`;
   const acts=[],nt=neutAt(i,k);if(v)acts.push(['goto','Entrer dans le village']);if(c)acts.push(['attaque','Attaquer'],['espionnage','Espionner']);else if(!occupied(i,k)&&isSite(i,k))acts.push(['colonie','Coloniser']);
   if(!occupied(i,k)&&i===cur().i)acts.push(['exploration','Explorer']);
@@ -855,7 +856,7 @@ P.flottes=()=>{
   if(f.type==='transport'||f.type==='stationner')h+=`<label class="f">Vers<select data-f="tv">${S.vil.filter(x=>x.id!==v.id).map(x=>`<option value="${x.id}" ${+f.tv===x.id?'selected':''}>${x.name}</option>`).join('')||'<option>Aucun autre village</option>'}</select></label>`;
   else if(f.type!=='expedition'){const I=isl(+f.ti)||isl(0),ti=+f.ti;h+=`<label class="f">Île<select data-f="ti">${S.isl.map((x,i)=>`<option value="${i}" ${ti===i?'selected':''}>${x.n}</option>`).join('')}</select></label><label class="f">Case<select data-f="ts">${I.hex.map((x,s)=>{const nn=neutAt(ti,s);return `<option value="${s}" ${+f.ts===s?'selected':''}>${s+1} · ${IT[x.t].n}${campAt(ti,s)?' · repaire':villageAt(ti,s)?' · '+villageAt(ti,s).name:nn?' · '+nn.n+(nn.ally?' (allié)':''):x.com?' · comptoir':''}</option>`;}).join('')}</select></label>`;}
   else h+=`<p class="muted" style="grid-column:1/-1;margin:0">Depuis un port maritime, vos navires partent vers les contrées sauvages au-delà des côtes : ruines, forêts profondes et bandes de brigands. Trois minutes à l’aller, un choix à faire sur place, puis le retour.</p>`;
-  if(f.type==='exploration')h+=`<p class="muted" style="grid-column:1/-1;margin:0">Vos troupes sortent par la porte du village vers une case vide de l’île. Plaines et prairies rapportent peu, les forêts un peu plus, les collines bien, les montagnes beaucoup (grottes, nains, gobelins, dragons).</p>`;
+  if(f.type==='exploration')h+=`<p class="muted" style="grid-column:1/-1;margin:0">Vos troupes sortent par une brèche ou par une porte vers une case vide de l’île. Plaines et prairies rapportent peu, les forêts un peu plus, les collines bien, les montagnes beaucoup (grottes, nains, gobelins, dragons).</p>`;
   h+='</div><h4>Unités</h4><div class="grid2">';
   const av=Object.entries(v.units).filter(([k,n])=>n>0&&!U[k].stay);
   h+=av.map(([k,n])=>`<label class="f">${U[k].n} (${n})<input type="number" min="0" max="${n}" inputmode="numeric" data-f="u.${k}"></label>`).join('')||'<p class="muted">Aucune unité disponible ici.</p>';
@@ -910,9 +911,9 @@ function showModal(){
    <p><b>Deux cartes.</b> La carte de l’île est faite de cases : plaines, forêts, collines, prairies fertiles, montagnes, avec une rivière et des côtes. Chaque case habitable est un site de village. Le village hérite de sa case : sa taille (19 ou 37 cases), ses terrains, la rivière qui le traverse, l’eau de la côte et les montagnes de son bord.</p>
    <p><b>Ressources.</b> Bois, pierre et vivres. Scieries, carrières et fermes consomment de la main-d’œuvre, fournie par les chaumières (selon le climat), les tavernes (qui mangent des vivres) et les serfs. Les forêts, gisements et terres fertiles donnent +50 % au bâtiment adapté ; la rivière rend le site plus fertile.</p>
    <p><b>Voisinage.</b> Deux de vos villages sur des cases voisines s’entraident : chacun reçoit le bonus du terrain de l’autre (forêt +15 % bois, collines +15 % pierre, prairies +15 % vivres, plaine +10 % main-d’œuvre), et un village prête la moitié de sa main-d’œuvre libre à ses voisins qui en manquent.</p>
-   <p><b>Murs et porte.</b> Toute case du bord qui n’est pas une montagne, ni tournée vers un de vos villages ou un hameau allié, est une brèche. Palissades, murailles et portes la ferment. Plus un village est ouvert, plus les brigands frappent fort et pillent. Une porte est nécessaire pour envoyer vos troupes explorer l’île.</p>
+   <p><b>Murs et porte.</b> Toute case du bord qui n’est pas une montagne, ni tournée vers un de vos villages ou un hameau allié, est une brèche. Palissades, murailles et portes la ferment. Plus un village est ouvert, plus les brigands frappent fort et pillent. Vos troupes sortent par les brèches ; un village entièrement clos a besoin d’une porte pour envoyer ses troupes explorer l’île.</p>
    <p><b>Armée.</b> La caserne recrute hommes d’armes, archers, lanciers, cavaliers, chevaliers et glaneurs. Archers ×1,5 contre l’infanterie, lanciers ×2,5 contre la cavalerie, cavalerie ×1,5 contre les archers. Le chantier naval, au bord de l’eau, construit les navires ; il faut assez de places à bord pour traverser vers une autre île.</p>
-   <p><b>Explorations.</b> Depuis la porte, vos troupes explorent les cases vides de l’île : plaines et prairies rapportent peu, forêts un peu plus, collines bien, montagnes beaucoup (grottes, nains, gobelins, dragons). Une case explorée récemment rapporte moins.</p>
+   <p><b>Explorations.</b> Vos troupes sortent par une brèche ou une porte pour explorer les cases vides de l’île : plaines et prairies rapportent peu, forêts un peu plus, collines bien, montagnes beaucoup (grottes, nains, gobelins, dragons). Une case explorée récemment rapporte moins.</p>
    <p><b>Commerce.</b> Le port ouvre le comptoir de l’île et les routes commerciales ; un port maritime lance les expéditions vers les contrées sauvages (2 % de chances de découvrir une île, 4 % avec un éclaireur).</p>
    <p><b>Brigands.</b> Chaque île a au moins un repaire, qu’il faut raser avant d’y fonder un village. Une fois celui de l’Île d’Aube rasé, elle n’est plus jamais attaquée. Quand votre royaume grandit, les repaires lointains lancent des raids par la mer contre vos villages côtiers.</p>
    <p><b>Religion.</b> En toute fin de partie, la Théologie fonde votre religion. Les abbayes forment des moines missionnaires qui convertissent hameaux et comptoirs neutres en alliés : tribut, bonus de voisinage, comptoir sans frais.</p>
