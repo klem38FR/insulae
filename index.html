@@ -902,7 +902,9 @@ function showModal(){
   else if(UI.menu?.kind==='religion')h=`<div style="text-align:center">${ico('b_abbaye',150)}</div><h2>Fonder une religion</h2><p>Vos théologiens ont posé les fondements d’une foi nouvelle. Comment la nommer ?</p><input id="relname" maxlength="40" value="${['Foi de l’Aube','Église des Îles','Voie de la Lumière','Ordre du Phare'][Math.floor(S.t)%4]}" style="width:100%" aria-label="Nom de la religion"><div class="ch"><button data-a="relok">Fonder cette religion</button></div><p class="muted">+10 % de main-d’œuvre partout. Vous pouvez maintenant bâtir des abbayes et former des moines missionnaires.</p>`;
   else if(UI.menu?.kind==='evres')h=`<h2>Expédition</h2><p>${UI.menu.txt}</p><div class="ch"><button data-a="close">Continuer</button></div>`;
   else if(UI.menu?.kind==='win')h=`<h2>${UI.menu.t[0]}</h2><p>${UI.menu.t[1]}</p><p class="muted">Vous pouvez poursuivre la partie pour remporter les autres couronnes.</p><div class="ch"><button data-a="close">Poursuivre</button></div>`;
-  else if(UI.menu?.kind==='menu')h=`<h2>Menu</h2><div class="ch"><button data-a="close">Reprendre</button><button data-a="save">Sauvegarder maintenant</button><button class="ghost" data-a="rules">Règles</button>${UI.confirmNew?`<button style="background:var(--red);color:#fff" data-a="new2">Confirmer : effacer et recommencer</button>`:`<button class="ghost" data-a="new">Nouvelle partie</button>`}</div><p class="muted">La partie se sauvegarde seule toutes les 15 secondes dans ce navigateur. Quand vous revenez, le jeu rattrape le temps écoulé (24 heures au plus) : productions, chantiers, savoirs, recrutements et routes avancent ; flottes, raids et repaires restent figés. Une partie en pause ne rattrape rien.</p>`;
+  else if(UI.menu?.kind==='menu')h=`<h2>Menu</h2><div class="ch"><button data-a="close">Reprendre</button><button data-a="save">Sauvegarder maintenant</button><button class="ghost" data-a="rules">Règles</button><button class="ghost" data-a="export">Exporter la sauvegarde (JSON)</button><button class="ghost" data-a="import">Importer une sauvegarde (JSON)</button>${UI.confirmNew?`<button style="background:var(--red);color:#fff" data-a="new2">Confirmer : effacer et recommencer</button>`:`<button class="ghost" data-a="new">Nouvelle partie</button>`}</div><p class="muted">La partie se sauvegarde seule toutes les 15 secondes dans ce navigateur. Quand vous revenez, le jeu rattrape le temps écoulé (24 heures au plus) : productions, chantiers, savoirs, recrutements et routes avancent ; flottes, raids et repaires restent figés. Une partie en pause ne rattrape rien.</p>`;
+  else if(UI.menu?.kind==='export')h=`<h2>Exporter la sauvegarde</h2><p>Voici votre partie au format JSON (${fmt(JSON.stringify(S).length/1024)} Ko, ${clock(S.t)}). Gardez-la dans un fichier texte pour la recharger plus tard ou sur un autre appareil.</p><textarea id="expjson" readonly rows="7" style="width:100%;font:13px/1.4 ui-monospace,monospace;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" aria-label="Sauvegarde au format JSON"></textarea><p class="muted" id="expmsg" aria-live="polite"></p><div class="ch"><button data-a="copy">Copier le JSON</button>${window.claude?'':'<button class="ghost" data-a="dl">Télécharger le fichier</button>'}<button class="ghost" data-a="menu">Retour</button></div>${window.claude?'<p class="muted">Dans Claude, la page ne peut pas lancer de téléchargement : copiez le JSON et collez-le dans un fichier texte.</p>':''}`;
+  else if(UI.menu?.kind==='import')h=`<h2>Importer une sauvegarde</h2><p>Choisissez un fichier .json exporté depuis Insulae, ou collez son contenu ci-dessous.</p><label class="f">Fichier<input type="file" id="impfile" accept=".json,application/json"></label><textarea id="impjson" rows="6" placeholder="Collez ici le JSON de la sauvegarde" style="width:100%;margin-top:8px;font:13px/1.4 ui-monospace,monospace;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" aria-label="JSON de la sauvegarde"></textarea><p id="impmsg" aria-live="polite"></p><div class="ch">${UI.impData?`<button style="background:var(--red);color:#fff" data-a="impok">Remplacer la partie en cours par celle-ci</button>`:`<button data-a="imp">Vérifier la sauvegarde</button>`}<button class="ghost" data-a="menu">Retour</button></div>`;
   else if(UI.menu?.kind==='rules')h=`<h2>Règles</h2>
    <p><b>Deux cartes.</b> La carte de l’île est faite de cases : plaines, forêts, collines, prairies fertiles, montagnes, avec une rivière et des côtes. Chaque case habitable est un site de village. Le village hérite de sa case : sa taille (19 ou 37 cases), ses terrains, la rivière qui le traverse, l’eau de la côte et les montagnes de son bord.</p>
    <p><b>Ressources.</b> Bois, pierre et vivres. Scieries, carrières et fermes consomment de la main-d’œuvre, fournie par les chaumières (selon le climat), les tavernes (qui mangent des vivres) et les serfs. Les forêts, gisements et terres fertiles donnent +50 % au bâtiment adapté ; la rivière rend le site plus fertile.</p>
@@ -915,6 +917,8 @@ function showModal(){
    <p><b>Religion.</b> En toute fin de partie, la Théologie fonde votre religion. Les abbayes forment des moines missionnaires qui convertissent hameaux et comptoirs neutres en alliés : tribut, bonus de voisinage, comptoir sans frais.</p>
    <p><b>Victoires.</b> Grande Bibliothèque, tous les repaires rasés, ${ECO_GOAL} ressources par seconde, ou tous les hameaux et comptoirs convertis.</p><div class="ch"><button data-a="menu">Retour</button></div>`;
   md.hidden=!h;box.innerHTML=h;
+  if(UI.menu?.kind==='export'&&$('expjson'))$('expjson').value=JSON.stringify(S);
+  if(UI.menu?.kind==='import'&&UI.impData&&$('impmsg')){const d=UI.impData;$('impmsg').textContent=`Sauvegarde valide : ${d.vil.length} village(s) (${d.vil.map(v=>v.name).join(', ')}), ${clock(d.t)} de jeu. Elle remplacera la partie en cours.`;}
 }
 
 /* ---------- Événements UI ---------- */
@@ -947,17 +951,32 @@ const onField=e=>{const k=e.target.dataset?.f;if(!k)return;
     if(UI.tab==='commerce'&&k==='ma'){const v=cur(),f=UI.form,g=Math.floor(+f.ma||0),el=$('mget'),btn=document.querySelector('[data-a="trade"]');if(el)el.textContent=fmt(f.mg!==f.mr?tradeGain(v,g,f.mg,f.mr):0);if(btn)btn.disabled=f.mg===f.mr||g<=0||g>v.res[f.mg]||g>800*portLv(v);}
     if(UI.tab==='commerce'&&k==='rq'){const v=cur(),btn=document.querySelector('[data-a="route"]');if(btn)btn.disabled=!(+UI.form.rq>0&&+UI.form.rq<=routeCap(v)-routeUsed(v)+1e-9&&S.vil.some(o=>o.id===+UI.form.rt&&routeOK(v,o)));}}};
 $('panel').addEventListener('input',onField);$('panel').addEventListener('change',onField);
+$('mbox').addEventListener('change',e=>{if(e.target.id!=='impfile'||!e.target.files[0])return;const f=e.target.files[0];if(f.size>20e6){$('impmsg').textContent='Fichier trop volumineux.';return;}
+  f.text().then(t=>{$('impjson').value=t;UI.impData=null;$('impmsg').textContent='Fichier chargé : cliquez sur « Vérifier la sauvegarde ».';$('impmsg').style.color='';},()=>{$('impmsg').textContent='Lecture du fichier impossible.';});});
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='evc')resolveEvent(+b.dataset.i);
   else if(a==='relok'){const n=($('relname')?.value||'').trim().slice(0,40)||'Foi de l’Aube';S.rel={n};log(`Vous fondez la ${n}. Les moines peuvent désormais convertir hameaux et comptoirs.`,'gold');UI.menu=null;showModal();}
   else if(a==='close'){UI.menu=null;showModal();}
   else if(a==='save'){save();UI.menu={kind:'evres',txt:'Partie sauvegardée dans ce navigateur.'};showModal();}
   else if(a==='rules'){UI.menu={kind:'rules'};showModal();}
+  else if(a==='export'){UI.menu={kind:'export'};showModal();}
+  else if(a==='import'){UI.menu={kind:'import'};UI.impData=null;showModal();}
+  else if(a==='copy'){const ta=$('expjson'),ok=()=>{$('expmsg').textContent='JSON copié dans le presse-papiers.';};
+    try{navigator.clipboard.writeText(ta.value).then(ok,()=>{ta.focus();ta.select();$('expmsg').textContent='Copie automatique refusée : le texte est sélectionné, copiez-le avec Ctrl+C (ou Cmd+C).';});}catch(err){ta.focus();ta.select();$('expmsg').textContent='Le texte est sélectionné : copiez-le avec Ctrl+C (ou Cmd+C).';}}
+  else if(a==='dl'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');const dt=new Date();
+    l.href=u;l.download=`insulae-${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('expmsg').textContent='Téléchargement lancé.';}
+    catch(err){$('expmsg').textContent='Téléchargement impossible ici : utilisez « Copier le JSON ».';}}
+  else if(a==='imp'){let d=null;try{d=JSON.parse(($('impjson').value||'').trim());}catch(err){}
+    if(!d){$('impmsg').textContent='Ce texte n’est pas du JSON valide.';$('impmsg').style.color='#ffbfb0';}
+    else if(!valid(d)){$('impmsg').textContent=d&&d.ver&&d.ver!==3?'Cette sauvegarde vient d’une ancienne version d’Insulae et ne peut pas être chargée.':'Ce JSON n’est pas une sauvegarde Insulae.';$('impmsg').style.color='#ffbfb0';}
+    else{UI.impData=d;showModal();}}
+  else if(a==='impok'&&UI.impData){S=UI.impData;UI.impData=null;S.routes=S.routes||[];S.neut=S.neut||[];S.comA=S.comA||{};S.speed=S.speed||1;
+    UI.vid=S.vil[0].id;UI.isl=S.vil[0].i;UI.hx=S.vil[0].s;UI.sel=-1;UI.view='village';UI.tab='village';UI.anim=null;UI.menu=null;save();log('Sauvegarde importée.','gold');showModal();}
   else if(a==='menu'){UI.menu={kind:'menu'};showModal();}
   else if(a==='new'){UI.confirmNew=true;showModal();}
   else if(a==='new2'){newGame();UI.menu=null;UI.confirmNew=false;save();showModal();}
   render();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.ev.length&&UI.menu&&UI.menu.kind!=='religion'){UI.menu=null;showModal();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.ev.length&&UI.menu&&UI.menu.kind!=='religion'){UI.impData=null;UI.menu=null;showModal();}});
 
 /* ---------- Canvas ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let CW=0,CH=0,geo=null,hover=-1;

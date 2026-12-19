@@ -10,7 +10,7 @@ Les graphismes sont des modèles 3D low-poly générés par script dans Blender,
 - **En local** : ouvrez `Insulae-autonome.html` directement dans le navigateur. C'est un seul fichier, avec les sprites intégrés.
 - `index.html` charge `sprites.webp` à côté de lui : servez le dossier (par exemple `python -m http.server 8000`) ou ouvrez-le directement.
 
-La partie est enregistrée dans le `localStorage` du navigateur. Au retour, le jeu rattrape le temps écoulé (24 heures au plus) : productions, chantiers, savoirs, recrutements et routes avancent ; flottes, raids et repaires restent figés.
+La partie est enregistrée dans le `localStorage` du navigateur. Le Menu permet d'exporter la sauvegarde en JSON (copie, ou téléchargement hors de Claude) et de la réimporter depuis un fichier ou un texte collé, par exemple pour changer d'appareil. Au retour, le jeu rattrape le temps écoulé (24 heures au plus) : productions, chantiers, savoirs, recrutements et routes avancent ; flottes, raids et repaires restent figés.
 
 ## Le jeu
 
